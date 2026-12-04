@@ -1,10 +1,11 @@
 // Booking flow on the 3 TEST profiles only, at phone size, up to (never past) the details/OTP step.
-// Rules: never a real doctor, never submit, never type a phone number or OTP.
+// Rules: never a real doctor, never submit (full bookings are in booking-full.spec.js).
 // High-priority checks: a video is kept when one fails, and every problem gets a red-boxed screenshot.
 const { test, expect } = require('./fixtures');
 const { markBug } = require('./mark');
 const { TEST_PROFILES } = require('./urls');
 const { captureAndSilenceBeacons } = require('./ga4');
+const { skipIfBlocked, topVisible } = require('./guard');
 
 test.use({ video: 'retain-on-failure' });
 
@@ -18,9 +19,11 @@ for (const path of TEST_PROFILES) {
     test.beforeEach(async ({ page }) => { await captureAndSilenceBeacons(page); });
 
     test('Book Appointment is visible on the first screen (or in a sticky bar)', async ({ page }, info) => {
-      await page.goto(path, { waitUntil: 'domcontentloaded' });
-      const book = page.getByRole('link', { name: /book appointment/i })
-        .or(page.getByRole('button', { name: /book appointment/i })).first();
+      const res = await page.goto(path, { waitUntil: 'domcontentloaded' });
+      await skipIfBlocked(page, res);
+      // The one a phone user sees first: the sticky bar if there is one, not the first in the HTML.
+      const book = await topVisible(page.getByRole('link', { name: /book appointment/i })
+        .or(page.getByRole('button', { name: /book appointment/i })));
       await expect(book).toBeVisible();
       const box = await book.boundingBox();
       const vh = page.viewportSize().height;
@@ -33,10 +36,11 @@ for (const path of TEST_PROFILES) {
     });
 
     test('fee on the booking page matches a fee shown on the profile', async ({ page }, info) => {
-      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      const res = await page.goto(path, { waitUntil: 'domcontentloaded' });
+      await skipIfBlocked(page, res);
       const profileFees = fees(await page.locator('body').innerText());
-      const book = page.getByRole('link', { name: /book appointment/i })
-        .or(page.getByRole('button', { name: /book appointment/i })).first();
+      const book = await topVisible(page.getByRole('link', { name: /book appointment/i })
+        .or(page.getByRole('button', { name: /book appointment/i })));
       await book.click();
       await page.waitForLoadState('domcontentloaded');
       await page.waitForTimeout(3000);

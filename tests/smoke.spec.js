@@ -1,6 +1,7 @@
 // Every key page, 50/50 profile and test profile: loads, is indexable, has the right canonical.
 // HTTP only (no browser), so it is fast and never runs page scripts or tracking.
 const { test, expect } = require('@playwright/test');
+const { politeGet } = require('./guard');
 const { KEY_PAGES, AB_PROFILES, TEST_PROFILES, EXPECT_NEW_STACK } = require('./urls');
 const { metaRobots, canonical, title, isNewStack, visibleTextLength } = require('./html');
 
@@ -9,7 +10,7 @@ const ALL = [...new Set([...KEY_PAGES, ...AB_PROFILES])];
 for (const path of ALL) {
   test(`page loads and is indexable: ${path}`, async ({ request }, info) => {
     const started = Date.now();
-    const res = await request.get(path, { maxRedirects: 5 });
+    const res = await politeGet(request, path, { maxRedirects: 5 });
     const ms = Date.now() - started;
     const html = await res.text();
     info.annotations.push(
@@ -39,7 +40,7 @@ for (const path of ALL) {
 
 for (const path of TEST_PROFILES) {
   test(`test profile is reachable: ${path}`, async ({ request }, info) => {
-    const res = await request.get(path);
+    const res = await politeGet(request, path);
     info.annotations.push({ type: 'status', description: String(res.status()) });
     expect(res.status()).toBe(200);
   });

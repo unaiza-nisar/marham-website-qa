@@ -1,11 +1,22 @@
 {
   "name": "marham-website-qa",
   "private": true,
-  "description": "Read-only QA checks for www.marham.pk, run by GitHub Actions. Results are read by the Marham QA agent.",
+  "description": "QA automation for www.marham.pk (Playwright), run by GitHub Actions. Results are read by the Marham QA agent.",
   "scripts": {
     "test": "playwright test",
-    "test:api": "playwright test --project=api",
-    "test:mobile": "playwright test --project=mobile",
+    "test:ui": "playwright test --ui",
+    "test:smoke": "playwright test tests/smoke.spec.js",
+    "test:seo": "playwright test tests/seo.spec.js",
+    "test:onpage": "playwright test tests/onpage.spec.js",
+    "test:speed": "playwright test tests/speed.spec.js",
+    "test:tracking": "playwright test tests/tracking.spec.js",
+    "test:screens": "playwright test tests/screens.spec.js",
+    "test:booking": "playwright test tests/booking.spec.js",
+    "test:booking-full": "playwright test --project=booking-full",
+    "test:home": "playwright test tests/home.spec.js",
+    "test:links": "playwright test tests/links.spec.js",
+    "test:after-deploy": "playwright test tests/smoke.spec.js tests/home.spec.js tests/booking.spec.js tests/tracking.spec.js",
+    "report": "playwright show-report results/html",
     "summarize": "node scripts/summarize.mjs"
   },
   "devDependencies": {

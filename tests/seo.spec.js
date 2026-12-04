@@ -1,11 +1,12 @@
 // Technical SEO checks that matter for the 27 Nov cutover. HTTP only.
 const { test, expect } = require('@playwright/test');
+const { politeGet } = require('./guard');
 const { canonical } = require('./html');
 
 const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended'];
 
 test('robots.txt is served and lists a sitemap', async ({ request }, info) => {
-  const res = await request.get('/robots.txt');
+  const res = await politeGet(request, '/robots.txt');
   expect(res.status()).toBe(200);
   const body = await res.text();
   expect(body.toLowerCase()).toContain('sitemap:');
@@ -15,16 +16,16 @@ test('robots.txt is served and lists a sitemap', async ({ request }, info) => {
 });
 
 test('robots.txt names the AI assistants (soft check)', async ({ request }) => {
-  const body = await (await request.get('/robots.txt')).text();
+  const body = await (await politeGet(request, '/robots.txt')).text();
   const missing = AI_BOTS.filter(b => !body.includes(b));
   expect.soft(missing, 'AI crawlers not named in robots.txt').toEqual([]);
 });
 
 test('sitemap index and every child sitemap load as XML', async ({ request }, info) => {
-  const robots = await (await request.get('/robots.txt')).text();
+  const robots = await (await politeGet(request, '/robots.txt')).text();
   const listed = [...robots.matchAll(/^sitemap:\s*(\S+)/gim)].map(m => m[1]);
   const index = listed[0] || 'https://www.marham.pk/sitemap.xml';
-  const res = await request.get(index);
+  const res = await politeGet(request, index);
   expect(res.status(), `status of ${index}`).toBe(200);
   const xml = await res.text();
   const children = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(m => m[1]);
@@ -34,7 +35,7 @@ test('sitemap index and every child sitemap load as XML', async ({ request }, in
   const broken = [];
   const lastmods = new Set();
   for (const child of children) {
-    const r = await request.get(child);
+    const r = await politeGet(request, child);
     const body = await r.text();
     const ok = r.status() === 200 && /<urlset|<sitemapindex/i.test(body);
     if (!ok) broken.push(`${child} → ${r.status()}`);
@@ -51,7 +52,7 @@ test('sitemap index and every child sitemap load as XML', async ({ request }, in
 // Fail: 200 without a lower-case canonical (a duplicate page), a temporary redirect (302/307),
 // a redirect somewhere else, or a server error.
 test('upper-case URLs do not create duplicate pages', async ({ request }, info) => {
-  const res = await request.get('/doctors/Lahore/Dermatologist', { maxRedirects: 0 });
+  const res = await politeGet(request, '/doctors/Lahore/Dermatologist', { maxRedirects: 0 });
   const status = res.status();
   const loc = res.headers()['location'] || '';
   info.annotations.push({ type: 'status', description: loc ? `${status} -> ${loc}` : String(status) });
@@ -71,7 +72,7 @@ test('upper-case URLs do not create duplicate pages', async ({ request }, info) 
 });
 
 test('new listing pages can be cached by the CDN', async ({ request }, info) => {
-  const res = await request.get('/doctors/lahore/pediatrician');
+  const res = await politeGet(request, '/doctors/lahore/pediatrician');
   const cc = res.headers()['cache-control'] || '';
   info.annotations.push({ type: 'cache-control', description: cc });
   expect.soft(cc, 'cache-control should not be private on public listing pages').not.toContain('private');
@@ -79,7 +80,7 @@ test('new listing pages can be cached by the CDN', async ({ request }, info) => 
 
 test('http and non-www redirect to https://www in one hop', async ({ request }, info) => {
   for (const start of ['http://www.marham.pk/', 'https://marham.pk/']) {
-    const res = await request.get(start, { maxRedirects: 0 });
+    const res = await politeGet(request, start, { maxRedirects: 0 });
     const loc = res.headers()['location'] || '';
     info.annotations.push({ type: start, description: `${res.status()} → ${loc}` });
     expect([301, 308]).toContain(res.status());

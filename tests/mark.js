@@ -6,6 +6,7 @@
 // It never throws: a marking problem must not hide or change the real test result.
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
 const MAX_SHOT_PX = 6000; // tallest screenshot we keep (a full listing page can be 20,000 px)
@@ -61,6 +62,25 @@ async function drawMarks(page, { selector, label, foldLine }) {
   }, { selector, label, foldLine });
 }
 
+// The report is public: the test phone number (QA_PHONE) must never show on a screenshot.
+// Phone fields are blurred and any text with the number is replaced before the shot.
+async function hidePhone(page) {
+  const raw = String(process.env.QA_PHONE || '').replace(/\D/g, '');
+  if (!raw) return;
+  const last10 = raw.slice(-10);
+  await page.evaluate((digits) => {
+    for (const el of document.querySelectorAll('input[type=tel], input[name*=phone i]')) {
+      el.style.filter = 'blur(6px)';
+    }
+    const re = new RegExp(digits.split('').join('[\\s-]?'), 'g');
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (re.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(re, '••••••••••');
+      re.lastIndex = 0;
+    }
+  }, last10).catch(() => {});
+}
+
 async function clearMarks(page) {
   await page.evaluate(() => {
     const l = document.getElementById('__qa_marks');
@@ -88,10 +108,14 @@ async function markBug(page, info, target, note, opts = {}) {
     if (selector && !opts.foldLine) {
       await page.locator(selector).first().scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {});
     }
+    await hidePhone(page);
     const m = await drawMarks(page, { selector, label: note, foldLine: !!opts.foldLine });
 
     const n = info.annotations.filter((a) => a.type === 'bug_screenshot').length + 1;
-    const rel = path.posix.join('screens', 'bugs', info.project.name, `${slug(info.title)}-r${info.retry}-${n}.jpg`);
+    // The test title alone repeats across profiles (three tests are all "fee on the booking page..."),
+    // so the file name adds a short code from the full title path: each test gets its own file.
+    const id = crypto.createHash('md5').update(info.titlePath.join(' > ')).digest('hex').slice(0, 8);
+    const rel = path.posix.join('screens', 'bugs', info.project.name, `${slug(info.title).slice(0, 60)}-${id}-r${info.retry}-${n}.jpg`);
     const file = path.join('results', rel);
     fs.mkdirSync(path.dirname(file), { recursive: true });
 
@@ -119,4 +143,4 @@ async function markBug(page, info, target, note, opts = {}) {
   }
 }
 
-module.exports = { markBug };
+module.exports = { markBug, hidePhone };

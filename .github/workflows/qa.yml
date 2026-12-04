@@ -1,8 +1,40 @@
 name: marham-website-qa
+# Three ways to run:
+#  - Daily at 06:40 PKT: every test on the live site. Only this kind of run (all tests, live site)
+#    updates the qa-results branch the QA agent reads and the public report.
+#  - By hand: Actions → marham-website-qa → Run workflow, then choose the tests and the site.
+#  - After a deploy: a developer sends a "deploy-smoke" event (see README); runs the after-deploy group.
 on:
   schedule:
-    - cron: '40 1 * * *'   # 06:40 PKT daily, before the agent's 07:25 run
-  workflow_dispatch:        # run by hand from the Actions tab (e.g. after a deploy)
+    - cron: '40 1 * * *'   # 06:40 PKT
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: 'Which tests to run'
+        type: choice
+        default: all
+        options:
+          - all
+          - after-deploy      # smoke + home + booking (no submit) + tracking: quick check after a release
+          - booking-full      # real test bookings: old site, new site up to OTP, video up to payment
+          - booking           # Book button and fee on the test profiles, no submit
+          - home              # home page: search, tiles, city, menu, helpline, cookie banner
+          - links             # broken links on the home page
+          - smoke
+          - seo
+          - onpage
+          - speed
+          - tracking
+          - screens
+      site:
+        description: 'Which site'
+        type: choice
+        default: live
+        options:
+          - live              # https://www.marham.pk
+          - preview           # https://preview.marham.pk
+  repository_dispatch:
+    types: [deploy-smoke]
 permissions:
   contents: write           # only to push results to the qa-results branch of THIS repo
 concurrency:
@@ -10,29 +42,50 @@ concurrency:
   cancel-in-progress: false
 env:
   REPORT_URL: https://unaiza-nisar.github.io/marham-website-qa/
+  SUITE: ${{ github.event_name == 'repository_dispatch' && 'after-deploy' || inputs.tests || 'all' }}
+  BASE_URL: ${{ inputs.site == 'preview' && 'https://preview.marham.pk' || 'https://www.marham.pk' }}
 jobs:
   qa:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    outputs:
+      publish: ${{ steps.pick.outputs.publish }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
-      - name: Run checks (read-only, no bookings submitted)
-        run: npx playwright test
+      - name: Pick tests
+        id: pick
+        run: |
+          case "$SUITE" in
+            all)          ARGS="" ;;
+            after-deploy) ARGS="tests/smoke.spec.js tests/home.spec.js tests/booking.spec.js tests/tracking.spec.js" ;;
+            booking-full) ARGS="--project=booking-full" ;;
+            *)            ARGS="tests/$SUITE.spec.js" ;;
+          esac
+          echo "args=$ARGS" >> "$GITHUB_OUTPUT"
+          if [ "$SUITE" = "all" ] && [ "$BASE_URL" = "https://www.marham.pk" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Running: ${SUITE} on ${BASE_URL}"
+      - name: Run tests (booking-full makes real test bookings on the 3 test profiles)
+        env:
+          QA_PHONE: ${{ secrets.QA_PHONE }}   # repository secret; masked in logs, never in the report
+        run: npx playwright test ${{ steps.pick.outputs.args }}
         continue-on-error: true   # failures are findings for the agent, not a broken pipeline
-      - name: Summarize for the QA agent
+      - name: Summarize (for the QA agent and this run's Summary page)
         if: always()
         env:
           GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node scripts/summarize.mjs
       # The QA agent reads results from the qa-results branch (git clone), which needs
-      # no extra token. Each run replaces the branch with the latest results only.
-      # Bug screenshots (red boxes) are in results/screens/bugs/.
+      # no extra token. Only full live runs replace it, so a partial run never hides results.
       - name: Publish results to the qa-results branch
-        if: always()
+        if: always() && steps.pick.outputs.publish == 'true'
         run: |
           set -e
           mkdir -p /tmp/pub && cp -r results/qa-results.json results/screens /tmp/pub/ 2>/dev/null || true
@@ -43,23 +96,23 @@ jobs:
           git add -A
           git commit -q -m "QA results $(date -u +%Y-%m-%dT%H:%MZ) for ${GITHUB_SHA}"
           git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" qa-results
-      # The HTML report (with videos, traces and red-boxed screenshots) goes to GitHub Pages,
-      # so the latest report is always at REPORT_URL. It is public: it only holds public pages.
+      # The public HTML report (REPORT_URL) shows the latest full live run.
       - name: Prepare the report site
-        if: always()
+        if: always() && steps.pick.outputs.publish == 'true'
         run: |
           mkdir -p results/html
           cp -r results/screens results/html/ 2>/dev/null || true
           cp results/qa-results.json results/html/ 2>/dev/null || true
       - uses: actions/upload-pages-artifact@v3
-        if: always()
+        if: always() && steps.pick.outputs.publish == 'true'
         with:
           path: results/html
           retention-days: 14
+      # Every run (full or partial) keeps its own report as a download on the run page.
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: qa-results
+          name: qa-report-${{ env.SUITE }}
           path: |
             results/qa-results.json
             results/html
@@ -69,7 +122,7 @@ jobs:
 
   report-site:
     needs: qa
-    if: always()
+    if: always() && needs.qa.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

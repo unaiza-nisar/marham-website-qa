@@ -3,6 +3,7 @@
 // Lab numbers from a GitHub runner are a trend signal, not Google's field data (CrUX).
 // High-priority checks: a video is kept when one fails, and every problem gets a red-boxed screenshot.
 const { test, expect } = require('./fixtures');
+const { skipIfBlocked, topVisible } = require('./guard');
 const { markBug } = require('./mark');
 const { captureAndSilenceBeacons } = require('./ga4');
 
@@ -16,6 +17,7 @@ const PAGES = [
   { path: '/doctors/gynecologist', listing: true },
   { path: '/doctors/lahore/dermatologist', listing: true, control: true },
   { path: '/medicines', listing: false },
+  { path: '/', listing: false },
 ];
 
 // Largest Contentful Paint and Cumulative Layout Shift from the browser's own observers.
@@ -72,6 +74,7 @@ for (const { path, listing, control } of PAGES) {
   test(`phone speed and first screen: ${path}`, async ({ page }, info) => {
     await captureAndSilenceBeacons(page);
     const res = await page.goto(path, { waitUntil: 'load' });
+    await skipIfBlocked(page, res);
     expect(res.status(), 'HTTP 200').toBe(200);
 
     const { lcp, cls } = await readVitals(page);
@@ -101,8 +104,8 @@ for (const { path, listing, control } of PAGES) {
 
     if (listing) {
       // Main action on the first screen, or a sticky Book bar (CLAUDE.md mobile-first rule).
-      const book = page.getByRole('button', { name: /book (appointment|video)/i })
-        .or(page.getByRole('link', { name: /book (appointment|video)/i })).first();
+      const book = await topVisible(page.getByRole('button', { name: /book (appointment|video)/i })
+        .or(page.getByRole('link', { name: /book (appointment|video)/i })));
       await expect(book, 'a Book button exists').toBeVisible();
       const box = await book.boundingBox();
       const bottom = box ? Math.round(box.y + box.height) : null;

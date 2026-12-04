@@ -1,6 +1,7 @@
 // On-page SEO checks for the key pages (playbook section 11.4). HTTP only, no browser.
 // Each rule is a soft check, so one page can report several problems in one run.
 const { test, expect } = require('@playwright/test');
+const { politeGet } = require('./guard');
 const { KEY_PAGES } = require('./urls');
 const { title, decodeEntities } = require('./html');
 
@@ -22,7 +23,7 @@ function wordsRunTogether(t) {
 
 for (const path of KEY_PAGES) {
   test(`on-page SEO: ${path}`, async ({ request }, info) => {
-    const res = await request.get(path, { maxRedirects: 5 });
+    const res = await politeGet(request, path, { maxRedirects: 5 });
     const html = await res.text();
     const t = title(html);
     const desc = metaDescription(html);

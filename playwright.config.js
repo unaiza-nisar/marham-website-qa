@@ -1,7 +1,9 @@
 // @ts-check
 const { defineConfig, devices } = require('@playwright/test');
 
-// Read-only checks against the live site. No test submits a booking or types an OTP.
+// Checks against the live site. Only booking-full.spec.js submits bookings, on the 3 test
+// profiles, as "QA TEST"; nothing ever types an OTP or card details (the owner types the OTP
+// herself on a manual run).
 module.exports = defineConfig({
   testDir: './tests',
   timeout: 60_000,
@@ -27,8 +29,12 @@ module.exports = defineConfig({
     extraHTTPHeaders: { 'X-Marham-QA': '1' },
   },
   projects: [
-    { name: 'api', testMatch: /(smoke|seo|onpage)\.spec\.js/ },
-    { name: 'mobile', testMatch: /(booking|tracking|screens|speed)\.spec\.js/, use: { ...devices['Pixel 7'] } },
-    { name: 'desktop', testMatch: /(tracking|screens)\.spec\.js/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'api', testMatch: /(smoke|seo|onpage|links)\.spec\.js/ },
+    { name: 'mobile', testMatch: /(booking|tracking|screens|speed|home)\.spec\.js/, use: { ...devices['Pixel 7'] } },
+    { name: 'desktop', testMatch: /(tracking|screens|home)\.spec\.js/, use: { ...devices['Desktop Chrome'] } },
+    // Real bookings: never retried (a retry would book twice), and no trace or video, because the
+    // public report must never show the test phone number.
+    { name: 'booking-full', testMatch: /booking-full\.spec\.js/, retries: 0,
+      use: { ...devices['Pixel 7'], trace: 'off', video: 'off' } },
   ],
 });

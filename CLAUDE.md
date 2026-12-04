@@ -17,7 +17,15 @@ If a skill isn't installed, install both libraries at those commits (see the pro
 stop and say so; don't work around it.
 
 ## Hard rules
-- Tests are read-only: never submit a booking past the details step, never type an OTP,
-  password, card or real patient data. Booking tests only on the 3 test profiles in tests/urls.js.
+- Only tests/booking-full.spec.js submits bookings (owner's decision, 30 Nov 2026), and only on the
+  3 test profiles in tests/urls.js, with patient name "QA TEST" and the phone from the QA_PHONE secret.
+  Never a real doctor. Code never types an OTP (the owner types it on a manual run), a password or
+  card details, and never pays. booking-full is never retried (a retry would book twice).
+- The report is public: the phone number must never appear in code, annotations, traces, videos or
+  screenshots (mark.js blurs it; booking-full keeps no trace or video).
+- HTTP checks go through politeGet() and browser checks call skipIfBlocked() (tests/guard.js), so a
+  Cloudflare 429 or security page is reported as "not run", never as a site bug.
 - GA4/pixel beacons are always intercepted (route.fulfill 204) so test visits never reach live analytics.
 - Never change the live site, GTM or GA4 from here.
+- Selectors for the booking pages live in tests/pages/ (page objects); fix them there, not in the tests.
+- Keep docs/COVERAGE.md in step with the tests.

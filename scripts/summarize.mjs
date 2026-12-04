@@ -57,3 +57,42 @@ const out = {
 };
 fs.writeFileSync('results/qa-results.json', JSON.stringify(out, null, 2));
 console.log(JSON.stringify(counts));
+
+// A short summary on the GitHub run page (Actions → the run → Summary), so anyone can see
+// what passed and failed without downloading the report. No phone numbers: tests never put
+// the test phone in titles, errors or annotations.
+if (process.env.GITHUB_STEP_SUMMARY) {
+  const esc = (s) => String(s || '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
+  const firstLine = (s) => esc(String(s || '').split('\n').find((l) => l.trim()) || '').slice(0, 160);
+  const groups = {};
+  for (const t of tests) {
+    const g = (t.file || '').split('/').pop().replace('.spec.js', '');
+    groups[g] = groups[g] || { pass: 0, flaky: 0, fail: 0, not_run: 0 };
+    groups[g][t.status] += 1;
+  }
+  const lines = [];
+  lines.push(`## Marham website QA: ${process.env.SUITE || 'all'} on ${out.base_url}`);
+  lines.push('');
+  lines.push(`**${counts.pass || 0} passed · ${counts.fail || 0} failed · ${counts.flaky || 0} flaky · ${counts.not_run || 0} not run** (${tests.length} tests)`);
+  lines.push('');
+  lines.push('| Group | Passed | Failed | Flaky | Not run |');
+  lines.push('|---|---|---|---|---|');
+  for (const [g, c] of Object.entries(groups)) lines.push(`| ${g} | ${c.pass} | ${c.fail} | ${c.flaky} | ${c.not_run} |`);
+  const failed = tests.filter((t) => t.status === 'fail');
+  if (failed.length) {
+    lines.push('', '### Failed', '', '| Test | Why |', '|---|---|');
+    for (const t of failed) lines.push(`| ${esc(t.title)} (${t.project}) | ${firstLine(t.error)} |`);
+  }
+  const skipped = tests.filter((t) => t.status === 'not_run');
+  if (skipped.length) {
+    lines.push('', '### Not run', '');
+    for (const t of skipped) {
+      const why = (t.annotations.find((a) => a.type === 'skip') || {}).description || 'skipped';
+      lines.push(`- ${esc(t.title)} (${t.project}): ${esc(why)}`);
+    }
+  }
+  const bookings = tests.flatMap((t) => t.annotations.filter((a) => a.type === 'test_booking').map((a) => a.description));
+  if (bookings.length) lines.push('', '### Test bookings made', '', ...bookings.map((b) => `- ${esc(b)}`));
+  lines.push('', `Full report: download **qa-report-${process.env.SUITE || 'all'}** under Artifacts below${out.report_url && process.env.SUITE === 'all' ? `, or ${out.report_url}` : ''}.`);
+  fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+}
