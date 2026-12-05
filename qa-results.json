@@ -1,0 +1,3328 @@
+{
+  "run_at": "2026-12-05T09:52:50.733Z",
+  "sha": "78146e83b80827e8776936f1322c42e03caf214d",
+  "run_url": "https://github.com/unaiza-nisar/marham-website-qa/actions/runs/47505776835",
+  "report_url": "https://unaiza-nisar.github.io/marham-website-qa/",
+  "base_url": "https://www.marham.pk",
+  "counts": {
+    "fail": 17,
+    "pass": 68,
+    "flaky": 6,
+    "not_run": 36
+  },
+  "tests": [
+    {
+      "file": "links.spec.js",
+      "project": "api",
+      "title": "links on / all work",
+      "status": "fail",
+      "error": "Error: links point straight at the final address (no redirect)\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 6\n\n- Array []\n+ Array [\n+   \"/labs/lahore/chughtai-lab → /labs/chughtai-lab (308)\",\n+   \"/labs/karachi/dr-essa-s-laboratory-diagnostic-center → /labs/dr-essa-s-laboratory-diagnostic-center (308)\",\n+   \"/labs/lahore/excel-labs → /labs/excel-labs (308)\",\n+   \"/medicine → https://www.marham.pk/medicines/delivery (301)\",\n+ ]",
+      "annotations": [
+        {
+          "type": "links_checked",
+          "description": "89"
+        },
+        {
+          "type": "redirected_links",
+          "description": "/labs/lahore/chughtai-lab → /labs/chughtai-lab (308) | /labs/karachi/dr-essa-s-laboratory-diagnostic-center → /labs/dr-essa-s-laboratory-diagnostic-center (308) | /labs/lahore/excel-labs → /labs/excel-labs (308) | /medicine → https://www.marham.pk/medicines/delivery (301)"
+        },
+        {
+          "type": "broken_links",
+          "description": "/+suggestion.url+ (404) | /$%7BmedicineUrl%7D (404)"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": true,
+      "duration_ms": 212897
+    },
+    {
+      "file": "onpage.spec.js",
+      "project": "api",
+      "title": "on-page SEO: /",
+      "status": "fail",
+      "error": "Error: HTML under 600 KB\n\nexpect(received).toBeLessThanOrEqual(expected)\n\nExpected: <= 600\nReceived:    1256",
+      "annotations": [
+        {
+          "type": "title",
+          "description": "Marham: Find A Doctor | Book Appointment or Consult Online"
+        },
+        {
+          "type": "title_chars",
+          "description": "58"
+        },
+        {
+          "type": "description_chars",
+          "description": "133"
+        },
+        {
+          "type": "h1_count",
+          "description": "1"
+        },
+        {
+          "type": "html_kb",
+          "description": "1256"
+        },
+        {
+          "type": "jsonld_blocks",
+          "description": "2"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": true,
+      "duration_ms": 149
+    },
+    {
+      "file": "onpage.spec.js",
+      "project": "api",
+      "title": "on-page SEO: /doctors/pediatrician",
+      "status": "fail",
+      "error": "Error: title 30-65 characters\n\nexpect(received).toBeLessThanOrEqual(expected)\n\nExpected: <= 65\nReceived:    66",
+      "annotations": [
+        {
+          "type": "title",
+          "description": "Best Pediatrician in Pakistan 2026 | Top Child Specialist | Marham"
+        },
+        {
+          "type": "title_chars",
+          "description": "66"
+        },
+        {
+          "type": "description_chars",
+          "description": "146"
+        },
+        {
+          "type": "h1_count",
+          "description": "1"
+        },
+        {
+          "type": "html_kb",
+          "description": "689"
+        },
+        {
+          "type": "jsonld_blocks",
+          "description": "18"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": true,
+      "duration_ms": 150
+    },
+    {
+      "file": "onpage.spec.js",
+      "project": "api",
+      "title": "on-page SEO: /doctors/gastroenterologist",
+      "status": "fail",
+      "error": "Error: HTML under 600 KB\n\nexpect(received).toBeLessThanOrEqual(expected)\n\nExpected: <= 600\nReceived:    725",
+      "annotations": [
+        {
+          "type": "title",
+          "description": "Best Gastroenterologists in Pakistan | Marham"
+        },
+        {
+          "type": "title_chars",
+          "description": "45"
+        },
+        {
+          "type": "description_chars",
+          "description": "158"
+        },
+        {
+          "type": "h1_count",
+          "description": "1"
+        },
+        {
+          "type": "html_kb",
+          "description": "725"
+        },
+        {
+          "type": "jsonld_blocks",
+          "description": "18"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": true,
+      "duration_ms": 115
+    },
+    {
+      "file": "onpage.spec.js",
+      "project": "api",
+      "title": "on-page SEO: /doctors/urologist",
+      "status": "fail",
+      "error": "Error: HTML under 600 KB\n\nexpect(received).toBeLessThanOrEqual(expected)\n\nExpected: <= 600\nReceived:    716",
+      "annotations": [
+        {
+          "type": "title",
+          "description": "Best Urologist in Pakistan | Marham"
+        },
+        {
+          "type": "title_chars",
+          "description": "35"
+        },
+        {
+          "type": "description_chars",
+          "description": "156"
+        },
+        {
+          "type": "h1_count",
+          "description": "1"
+        },
+        {
+          "type": "html_kb",
+          "description": "716"
+        },
+        {
+          "type": "jsonld_blocks",
+          "description": "18"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": true,
+      "duration_ms": 152
+    },
+    {
+      "file": "onpage.spec.js",
+      "project": "api",
+      "title": "on-page SEO: /doctors/lahore/pediatrician",
+      "status": "fail",
+      "error": "Error: HTML under 600 KB\n\nexpect(received).toBeLessThanOrEqual(expected)\n\nExpected: <= 600\nReceived:    678",
+      "annotations": [
+        {
+          "type": "title",
+          "description": "Best Pediatrician in Lahore 2026 | Top Child Specialist | Marham"
+        },
+        {
+          "type": "title_chars",
+          "description": "64"
+        },
+        {
+          "type": "description_chars",
+          "description": "144"
+        },
+        {
+          "type": "h1_count",
+          "description": "1"
+        },
+        {
+          "type": "html_kb",
+          "description": "678"
+        },
+        {
+          "type": "jsonld_blocks",
+          "description": "19"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": true,
+      "duration_ms": 141
+    },
+    {
+      "file": "onpage.spec.js",
+      "project": "api",
+      "title": "on-page SEO: /doctors/karachi/gastroenterologist",
+      "status": "fail",
+      "error": "Error: HTML under 600 KB\n\nexpect(received).toBeLessThanOrEqual(expected)\n\nExpected: <= 600\nReceived:    765",
+      "annotations": [
+        {
+          "type": "title",
+          "description": "Best Gastroenterologists in Karachi | Marham"
+        },
+        {
+          "type": "title_chars",
+          "description": "44"
+        },
+        {
+          "type": "description_chars",
+          "description": "157"
+        },
+        {
+          "type": "h1_count",
+          "description": "1"
+        },
+        {
+          "type": "html_kb",
+          "description": "765"
+        },
+        {
+          "type": "jsonld_blocks",
+          "description": "19"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": true,
+      "duration_ms": 157
+    },
+    {
+      "file": "onpage.spec.js",
+      "project": "api",
+      "title": "on-page SEO: /doctors/lahore/urologist",
+      "status": "fail",
+      "error": "Error: HTML under 600 KB\n\nexpect(received).toBeLessThanOrEqual(expected)\n\nExpected: <= 600\nReceived:    750",
+      "annotations": [
+        {
+          "type": "title",
+          "description": "Best Urologist in Lahore | Marham"
+        },
+        {
+          "type": "title_chars",
+          "description": "33"
+        },
+        {
+          "type": "description_chars",
+          "description": "159"
+        },
+        {
+          "type": "h1_count",
+          "description": "1"
+        },
+        {
+          "type": "html_kb",
+          "description": "750"
+        },
+        {
+          "type": "jsonld_blocks",
+          "description": "19"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": true,
+      "duration_ms": 166
+    },
+    {
+      "file": "onpage.spec.js",
+      "project": "api",
+      "title": "on-page SEO: /doctors/dermatologist",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "title",
+          "description": "Best Dermatologists in Pakistan | Skin Specialist | Marham"
+        },
+        {
+          "type": "title_chars",
+          "description": "58"
+        },
+        {
+          "type": "description_chars",
+          "description": "149"
+        },
+        {
+          "type": "h1_count",
+          "description": "1"
+        },
+        {
+          "type": "html_kb",
+          "description": "463"
+        },
+        {
+          "type": "jsonld_blocks",
+          "description": "17"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 116
+    },
+    {
+      "file": "onpage.spec.js",
+      "project": "api",
+      "title": "on-page SEO: /doctors/lahore/dermatologist",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "title",
+          "description": "Best Dermatologist in Lahore 2026 | Top Skin Specialists | Marham"
+        },
+        {
+          "type": "title_chars",
+          "description": "65"
+        },
+        {
+          "type": "description_chars",
+          "description": "147"
+        },
+        {
+          "type": "h1_count",
+          "description": "1"
+        },
+        {
+          "type": "html_kb",
+          "description": "453"
+        },
+        {
+          "type": "jsonld_blocks",
+          "description": "17"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2022
+    },
+    {
+      "file": "onpage.spec.js",
+      "project": "api",
+      "title": "on-page SEO: /doctors/gynecologist",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "title",
+          "description": "Best Gynecologists in Pakistan 2026 | Marham"
+        },
+        {
+          "type": "title_chars",
+          "description": "44"
+        },
+        {
+          "type": "description_chars",
+          "description": "158"
+        },
+        {
+          "type": "h1_count",
+          "description": "1"
+        },
+        {
+          "type": "html_kb",
+          "description": "413"
+        },
+        {
+          "type": "jsonld_blocks",
+          "description": "17"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 898
+    },
+    {
+      "file": "onpage.spec.js",
+      "project": "api",
+      "title": "on-page SEO: /labs",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "title",
+          "description": "Best Labs in Pakistan — Book Tests Online | Marham"
+        },
+        {
+          "type": "title_chars",
+          "description": "50"
+        },
+        {
+          "type": "description_chars",
+          "description": "151"
+        },
+        {
+          "type": "h1_count",
+          "description": "1"
+        },
+        {
+          "type": "html_kb",
+          "description": "277"
+        },
+        {
+          "type": "jsonld_blocks",
+          "description": "6"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2781
+    },
+    {
+      "file": "onpage.spec.js",
+      "project": "api",
+      "title": "on-page SEO: /medicines",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "title",
+          "description": "All Medicines – Uses, Dosage, Benefits & Side Effects | Marham"
+        },
+        {
+          "type": "title_chars",
+          "description": "62"
+        },
+        {
+          "type": "description_chars",
+          "description": "154"
+        },
+        {
+          "type": "h1_count",
+          "description": "1"
+        },
+        {
+          "type": "html_kb",
+          "description": "269"
+        },
+        {
+          "type": "jsonld_blocks",
+          "description": "4"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1114
+    },
+    {
+      "file": "onpage.spec.js",
+      "project": "api",
+      "title": "on-page SEO: /surgeries",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "title",
+          "description": "Surgeries in Pakistan: Procedures, Recovery and Cost | Marham"
+        },
+        {
+          "type": "title_chars",
+          "description": "61"
+        },
+        {
+          "type": "description_chars",
+          "description": "150"
+        },
+        {
+          "type": "h1_count",
+          "description": "1"
+        },
+        {
+          "type": "html_kb",
+          "description": "206"
+        },
+        {
+          "type": "jsonld_blocks",
+          "description": "4"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 921
+    },
+    {
+      "file": "seo.spec.js",
+      "project": "api",
+      "title": "robots.txt is served and lists a sitemap",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "ai_bots_not_named",
+          "description": "Claude-SearchBot, Claude-User, Perplexity-User"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1155
+    },
+    {
+      "file": "seo.spec.js",
+      "project": "api",
+      "title": "robots.txt names the AI assistants (soft check)",
+      "status": "fail",
+      "error": "Error: AI crawlers not named in robots.txt\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 5\n\n- Array []\n+ Array [\n+   \"Claude-SearchBot\",\n+   \"Claude-User\",\n+   \"Perplexity-User\",\n+ ]",
+      "annotations": [],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": true,
+      "duration_ms": 114
+    },
+    {
+      "file": "seo.spec.js",
+      "project": "api",
+      "title": "sitemap index and every child sitemap load as XML",
+      "status": "fail",
+      "error": "Test timeout of 60000ms exceeded.",
+      "annotations": [
+        {
+          "type": "sitemap",
+          "description": "https://www.marham.pk/sitemaps.xml (index, 21 entries)"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": true,
+      "duration_ms": 60430
+    },
+    {
+      "file": "seo.spec.js",
+      "project": "api",
+      "title": "upper-case URLs do not create duplicate pages",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "301 -> https://www.marham.pk/doctors/lahore/dermatologist"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 394
+    },
+    {
+      "file": "seo.spec.js",
+      "project": "api",
+      "title": "new listing pages can be cached by the CDN",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "cache-control",
+          "description": "max-age=3600, s-maxage=3600, stale-while-revalidate=169200"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1216
+    },
+    {
+      "file": "seo.spec.js",
+      "project": "api",
+      "title": "http and non-www redirect to https://www in one hop",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "http://www.marham.pk/",
+          "description": "301 → https://www.marham.pk/"
+        },
+        {
+          "type": "https://marham.pk/",
+          "description": "301 → https://www.marham.pk/"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2932
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "1490"
+        },
+        {
+          "type": "stack",
+          "description": "legacy"
+        },
+        {
+          "type": "text_chars",
+          "description": "5457"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1505
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/pediatrician",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "1566"
+        },
+        {
+          "type": "stack",
+          "description": "next"
+        },
+        {
+          "type": "text_chars",
+          "description": "18596"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/pediatrician"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1582
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/gastroenterologist",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "1424"
+        },
+        {
+          "type": "stack",
+          "description": "next"
+        },
+        {
+          "type": "text_chars",
+          "description": "19193"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/gastroenterologist"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1434
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/urologist",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "1483"
+        },
+        {
+          "type": "stack",
+          "description": "next"
+        },
+        {
+          "type": "text_chars",
+          "description": "20488"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/urologist"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1507
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/lahore/pediatrician",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "1489"
+        },
+        {
+          "type": "stack",
+          "description": "next"
+        },
+        {
+          "type": "text_chars",
+          "description": "19306"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/lahore/pediatrician"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1497
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/karachi/gastroenterologist",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "1425"
+        },
+        {
+          "type": "stack",
+          "description": "next"
+        },
+        {
+          "type": "text_chars",
+          "description": "20914"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/karachi/gastroenterologist"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1434
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/lahore/urologist",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "1536"
+        },
+        {
+          "type": "stack",
+          "description": "next"
+        },
+        {
+          "type": "text_chars",
+          "description": "21748"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/lahore/urologist"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1545
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/dermatologist",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "1439"
+        },
+        {
+          "type": "stack",
+          "description": "legacy"
+        },
+        {
+          "type": "text_chars",
+          "description": "25224"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/dermatologist"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1448
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/lahore/dermatologist",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "1485"
+        },
+        {
+          "type": "stack",
+          "description": "legacy"
+        },
+        {
+          "type": "text_chars",
+          "description": "25465"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/lahore/dermatologist"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1503
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/gynecologist",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "1457"
+        },
+        {
+          "type": "stack",
+          "description": "legacy"
+        },
+        {
+          "type": "text_chars",
+          "description": "22527"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/gynecologist"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1464
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /labs",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "2412"
+        },
+        {
+          "type": "stack",
+          "description": "next"
+        },
+        {
+          "type": "text_chars",
+          "description": "4452"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/labs"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2418
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /medicines",
+      "status": "flaky",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "937"
+        },
+        {
+          "type": "stack",
+          "description": "next"
+        },
+        {
+          "type": "text_chars",
+          "description": "8115"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/medicines"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 957
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /surgeries",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "576"
+        },
+        {
+          "type": "stack",
+          "description": "next"
+        },
+        {
+          "type": "text_chars",
+          "description": "2433"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/surgeries"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 588
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/lahore/dermatologist/dr-umer-mushtaq",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "2271"
+        },
+        {
+          "type": "stack",
+          "description": "next"
+        },
+        {
+          "type": "text_chars",
+          "description": "8110"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/lahore/dermatologist/dr-umer-mushtaq"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2283
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/lahore/dermatologist/dr-aisha-ahmad",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "1530"
+        },
+        {
+          "type": "stack",
+          "description": "next"
+        },
+        {
+          "type": "text_chars",
+          "description": "9277"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/lahore/dermatologist/dr-aisha-ahmad"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1542
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/karachi/dermatologist/dr-anita-kazi",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "1516"
+        },
+        {
+          "type": "stack",
+          "description": "next"
+        },
+        {
+          "type": "text_chars",
+          "description": "7184"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/karachi/dermatologist/dr-anita-kazi"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1528
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/hyderabad/dermatologist/dr-rauf-haroon-memon",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "2314"
+        },
+        {
+          "type": "stack",
+          "description": "legacy"
+        },
+        {
+          "type": "text_chars",
+          "description": "8958"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/hyderabad/dermatologist/dr-rauf-haroon-memon"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2322
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/lahore/dermatologist/prof-dr-nadia-ali-azfar",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "991"
+        },
+        {
+          "type": "stack",
+          "description": "next"
+        },
+        {
+          "type": "text_chars",
+          "description": "8989"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/lahore/dermatologist/prof-dr-nadia-ali-azfar"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 998
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/lahore/gynecologist/prof-dr-shamila-ijaz-munir",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "1952"
+        },
+        {
+          "type": "stack",
+          "description": "legacy"
+        },
+        {
+          "type": "text_chars",
+          "description": "8202"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/lahore/gynecologist/prof-dr-shamila-ijaz-munir"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1959
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/lahore/gynecologist/prof-dr-shamayela-hanif",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "855"
+        },
+        {
+          "type": "stack",
+          "description": "next"
+        },
+        {
+          "type": "text_chars",
+          "description": "9727"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/lahore/gynecologist/prof-dr-shamayela-hanif"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 862
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/karachi/gynecologist/dr-kanwal-zehra-zaidi",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "1973"
+        },
+        {
+          "type": "stack",
+          "description": "legacy"
+        },
+        {
+          "type": "text_chars",
+          "description": "9190"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/karachi/gynecologist/dr-kanwal-zehra-zaidi"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1984
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/lahore/immunologist/prof-dr-nadeem-afzal",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "1369"
+        },
+        {
+          "type": "stack",
+          "description": "legacy"
+        },
+        {
+          "type": "text_chars",
+          "description": "7233"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/lahore/immunologist/prof-dr-nadeem-afzal"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1377
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/lahore/internal-medicine/assoc-prof-dr-mohammad-atiq-ur-rehman",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "1282"
+        },
+        {
+          "type": "stack",
+          "description": "legacy"
+        },
+        {
+          "type": "text_chars",
+          "description": "9213"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/online-consultation/internal-medicine/lahore/assoc-prof-dr-mohammad-atiq-ur-rehman-13296"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1290
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/lahore/general-surgeon/prof-dr-syed-imran-hussain-andrabi",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "2102"
+        },
+        {
+          "type": "stack",
+          "description": "legacy"
+        },
+        {
+          "type": "text_chars",
+          "description": "9689"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/lahore/general-surgeon/prof-dr-syed-imran-hussain-andrabi"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2107
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/karachi/neuro-physician/asst-prof-dr-shazia-jatoi",
+      "status": "flaky",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "863"
+        },
+        {
+          "type": "stack",
+          "description": "next"
+        },
+        {
+          "type": "text_chars",
+          "description": "8722"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/karachi/neuro-physician/asst-prof-dr-shazia-jatoi"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 885
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/lahore/dentist/dr-imran-zia",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "2043"
+        },
+        {
+          "type": "stack",
+          "description": "legacy"
+        },
+        {
+          "type": "text_chars",
+          "description": "7547"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/lahore/dentist/dr-imran-zia"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2056
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/karachi/nephrologist/dr-anita-haroon",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "1246"
+        },
+        {
+          "type": "stack",
+          "description": "legacy"
+        },
+        {
+          "type": "text_chars",
+          "description": "10487"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/karachi/nephrologist/dr-anita-haroon"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1255
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/lahore/dermatologist/dr-muhammad-amjad",
+      "status": "flaky",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "72"
+        },
+        {
+          "type": "stack",
+          "description": "legacy"
+        },
+        {
+          "type": "text_chars",
+          "description": "8889"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/lahore/dermatologist/dr-muhammad-amjad"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 96
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/islamabad/internal-medicine/dr-muhammad-salman",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "2639"
+        },
+        {
+          "type": "stack",
+          "description": "legacy"
+        },
+        {
+          "type": "text_chars",
+          "description": "11731"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/islamabad/internal-medicine/dr-muhammad-salman"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2653
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/lahore/psychiatrist/asst-prof-dr-naseem-chaudhry",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "2134"
+        },
+        {
+          "type": "stack",
+          "description": "legacy"
+        },
+        {
+          "type": "text_chars",
+          "description": "10874"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/lahore/psychiatrist/asst-prof-dr-naseem-chaudhry"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2145
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/lahore/dentist/dr-asdaq-asim",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "1350"
+        },
+        {
+          "type": "stack",
+          "description": "legacy"
+        },
+        {
+          "type": "text_chars",
+          "description": "7860"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/lahore/dentist/dr-asdaq-asim"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1361
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "page loads and is indexable: /doctors/lahore/gynecologist/assoc-prof-dr-misbah-malik",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        },
+        {
+          "type": "ms",
+          "description": "944"
+        },
+        {
+          "type": "stack",
+          "description": "next"
+        },
+        {
+          "type": "text_chars",
+          "description": "9044"
+        },
+        {
+          "type": "final_url",
+          "description": "https://www.marham.pk/doctors/lahore/gynecologist/assoc-prof-dr-misbah-malik"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 963
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "test profile is reachable: /doctors/lahore/dermatologist/prof-dr-ehsan-bhatti-testing-account",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2584
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "test profile is reachable: /doctors/lahore/psychiatrist/dr-unaiza-nisar-testing-account",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 766
+    },
+    {
+      "file": "smoke.spec.js",
+      "project": "api",
+      "title": "test profile is reachable: /doctors/lahore/psychiatrist/dr-momina-testing",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "status",
+          "description": "200"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1345
+    },
+    {
+      "file": "booking.spec.js",
+      "project": "mobile",
+      "title": "Book Appointment is visible on the first screen (or in a sticky bar)",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "book_button_y",
+          "description": "779 of viewport 839"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1288
+    },
+    {
+      "file": "booking.spec.js",
+      "project": "mobile",
+      "title": "fee on the booking page matches a fee shown on the profile",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/lahore/dermatologist/prof-dr-ehsan-bhatti-testing-account?__cf_chl_rt_tk=CvC1qAwkuC1I4j6O35XurzZ_zb8ZV4sETjWX9U5rtckdWFmYpR05xUvF3Lf5dblZhEyIKyKakmH2eP6KcW29CLTDmt5OST0kj"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 170
+    },
+    {
+      "file": "booking.spec.js",
+      "project": "mobile",
+      "title": "Book Appointment is visible on the first screen (or in a sticky bar)",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/lahore/psychiatrist/dr-unaiza-nisar-testing-account?__cf_chl_rt_tk=Cr2_saAK4NxqFHyGZkjcbz4Nyuk7vUo9roSDrU3ZJ8lS2uuNxBY7LvGLSz8n1IhICAwXYBS9NC1y3UV0AKwZe_GNLWuanMA_WALQxHD"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 233
+    },
+    {
+      "file": "booking.spec.js",
+      "project": "mobile",
+      "title": "fee on the booking page matches a fee shown on the profile",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/lahore/psychiatrist/dr-unaiza-nisar-testing-account?__cf_chl_rt_tk=ClI7UBc0LVB4lPyxEY6sZdSxD4bV96ClTIgkD4OCHN2M7V88xam7qJK4WIE_S10X0ydJExj8p0G_BK6IobE1P8gM2HEGaIBqaoTzQ1E"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 145
+    },
+    {
+      "file": "booking.spec.js",
+      "project": "mobile",
+      "title": "Book Appointment is visible on the first screen (or in a sticky bar)",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/lahore/psychiatrist/dr-momina-testing?__cf_chl_rt_tk=Cl_yRqg15DrVnozU6dJfNI_-hWTF-H002NGj_YCUqTBruSyrGtDyacb7ZSoq_49eZ8VMGp-BbOqxT1NFs-iwGnL3PluQeUR_78ZRgUtO65B17ebat2g6a"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 153
+    },
+    {
+      "file": "booking.spec.js",
+      "project": "mobile",
+      "title": "fee on the booking page matches a fee shown on the profile",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/lahore/psychiatrist/dr-momina-testing?__cf_chl_rt_tk=Cq08GSFJpX0vhGixgbmZ9CVXZr53o7WXvMn3e3QNlgRHCTIf3gha_8t7iyxbyqeH5jI_jW2jlKWGqe_pUg8BMV2V_xDPvF70DTqnh7pHzXYWzR0wdbnCr"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 161
+    },
+    {
+      "file": "home.spec.js",
+      "project": "mobile",
+      "title": "home: main heading and service tiles are shown",
+      "status": "flaky",
+      "error": null,
+      "annotations": [
+        {
+          "type": "h1",
+          "description": "[{\"text\":\"Find the Best Doctor Near You\",\"shown\":false}]"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 735
+    },
+    {
+      "file": "home.spec.js",
+      "project": "desktop",
+      "title": "home: main heading and service tiles are shown",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "h1",
+          "description": "[{\"text\":\"Find the Best Doctor Near You\",\"shown\":true}]"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 766
+    },
+    {
+      "file": "home.spec.js",
+      "project": "mobile",
+      "title": "home: cookie banner is shown to a first-time visitor and closes",
+      "status": "fail",
+      "error": "Error: the cookie banner does not cover the bottom bar\n\nexpect(received).not.toBe(expected) // Object.is equality\n\nExpected: not true",
+      "annotations": [
+        {
+          "type": "banner_covers_bottom_bar",
+          "description": "true"
+        }
+      ],
+      "bug_screenshots": [
+        {
+          "file": "screens/bugs/mobile/home-cookie-banner-is-shown-to-a-first-time-visitor-and-clos-23ecc26e-r1-1.jpg",
+          "note": "Cookie banner covers the bottom bar (Home, Login, Helpline)"
+        }
+      ],
+      "has_video": false,
+      "has_trace": true,
+      "duration_ms": 11408
+    },
+    {
+      "file": "home.spec.js",
+      "project": "desktop",
+      "title": "home: cookie banner is shown to a first-time visitor and closes",
+      "status": "fail",
+      "error": "Error: the home page has loaded\n\nexpect(locator).toBeVisible() failed\n\nLocator: getByRole('heading', { name: /find the best doctor/i }).visible().first()\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n  - the home page has loaded getByRole('heading', { name: /find the best doctor/i }).visible().first() with timeout 15000ms\n  - waiting for getByRole('heading', { name: /find the best doctor/i }).visible().first()\n",
+      "annotations": [],
+      "bug_screenshots": [
+        {
+          "file": "screens/bugs/desktop/home-cookie-banner-is-shown-to-a-first-time-visitor-and-clos-23ecc26e-r1-1.jpg",
+          "note": "FAILED: the home page has loaded"
+        }
+      ],
+      "has_video": false,
+      "has_trace": true,
+      "duration_ms": 15510
+    },
+    {
+      "file": "home.spec.js",
+      "project": "mobile",
+      "title": "home: search suggests a specialty and opens its listing",
+      "status": "fail",
+      "error": "Error: the listing heading names the specialty\n\nexpect(locator).toBeVisible() failed\n\nLocator: getByRole('heading', { name: /dermatologist/i }).visible().first()\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n  - the listing heading names the specialty getByRole('heading', { name: /dermatologist/i }).visible().first() with timeout 15000ms\n  - waiting for getByRole('heading', { name: /dermatologist/i }).visible().first()\n",
+      "annotations": [
+        {
+          "type": "suggestions",
+          "description": "70"
+        }
+      ],
+      "bug_screenshots": [
+        {
+          "file": "screens/bugs/mobile/home-search-suggests-a-specialty-and-opens-its-listing-807742d5-r1-1.jpg",
+          "note": "FAILED: the listing heading names the specialty"
+        }
+      ],
+      "has_video": false,
+      "has_trace": true,
+      "duration_ms": 17862
+    },
+    {
+      "file": "home.spec.js",
+      "project": "desktop",
+      "title": "home: search suggests a specialty and opens its listing",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "suggestions",
+          "description": "70"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2560
+    },
+    {
+      "file": "home.spec.js",
+      "project": "mobile",
+      "title": "home: a search with no match tells the patient",
+      "status": "fail",
+      "error": "Error: a \"no results\" message is shown\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false",
+      "annotations": [
+        {
+          "type": "no_match",
+          "description": "suggestions=0, message=false"
+        }
+      ],
+      "bug_screenshots": [
+        {
+          "file": "screens/bugs/mobile/home-a-search-with-no-match-tells-the-patient-68c55e6e-r1-1.jpg",
+          "note": "Search for \"qqzzxx\": no results and no message"
+        }
+      ],
+      "has_video": false,
+      "has_trace": true,
+      "duration_ms": 4611
+    },
+    {
+      "file": "home.spec.js",
+      "project": "desktop",
+      "title": "home: a search with no match tells the patient",
+      "status": "fail",
+      "error": "Error: a \"no results\" message is shown\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false",
+      "annotations": [
+        {
+          "type": "no_match",
+          "description": "suggestions=0, message=false"
+        }
+      ],
+      "bug_screenshots": [
+        {
+          "file": "screens/bugs/desktop/home-a-search-with-no-match-tells-the-patient-68c55e6e-r1-1.jpg",
+          "note": "Search for \"qqzzxx\": no results and no message"
+        }
+      ],
+      "has_video": false,
+      "has_trace": true,
+      "duration_ms": 4012
+    },
+    {
+      "file": "home.spec.js",
+      "project": "mobile",
+      "title": "home: In-clinic Visit → specialty → city listing",
+      "status": "fail",
+      "error": "Error: \"pediatrician\" is in the list\n\nexpect(locator).toBeVisible() failed\n\nLocator: locator('#modal-specialty').locator('a.speciality[data-slug=\"pediatrician\"]:visible').first()\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n  - \"pediatrician\" is in the list locator('#modal-specialty').locator('a.speciality[data-slug=\"pediatrician\"]:visible').first() with timeout 15000ms\n  - waiting for locator('#modal-specialty').locator('a.speciality[data-slug=\"pediatrician\"]:visible').first()\n",
+      "annotations": [],
+      "bug_screenshots": [
+        {
+          "file": "screens/bugs/mobile/home-in-clinic-visit-specialty-city-listing-74e33da1-r1-1.jpg",
+          "note": "FAILED: \"pediatrician\" is in the list"
+        }
+      ],
+      "has_video": false,
+      "has_trace": true,
+      "duration_ms": 17172
+    },
+    {
+      "file": "home.spec.js",
+      "project": "desktop",
+      "title": "home: In-clinic Visit → specialty → city listing",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "asked_for_city",
+          "description": "true"
+        },
+        {
+          "type": "counts",
+          "description": "list: \"Pediatrician 468 Doctors Available\" · listing: \"611 Best Pediatricians In Lahore\""
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2800
+    },
+    {
+      "file": "home.spec.js",
+      "project": "mobile",
+      "title": "home: Video Consultation → specialty → a doctor listing",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "lands_on",
+          "description": "/doctors/pediatrician"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2518
+    },
+    {
+      "file": "home.spec.js",
+      "project": "desktop",
+      "title": "home: Video Consultation → specialty → a doctor listing",
+      "status": "flaky",
+      "error": null,
+      "annotations": [
+        {
+          "type": "lands_on",
+          "description": "/doctors/pediatrician"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2114
+    },
+    {
+      "file": "home.spec.js",
+      "project": "mobile",
+      "title": "home: choosing a city updates the page",
+      "status": "fail",
+      "error": "Error: the doctors section switches to Karachi\n\nexpect(locator).toBeVisible() failed\n\nLocator: getByRole('heading', { name: /doctors in Karachi/i }).first()\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n  - the doctors section switches to Karachi getByRole('heading', { name: /doctors in Karachi/i }).first() with timeout 15000ms\n  - waiting for getByRole('heading', { name: /doctors in Karachi/i }).first()\n",
+      "annotations": [
+        {
+          "type": "city",
+          "description": "City → Karachi"
+        }
+      ],
+      "bug_screenshots": [
+        {
+          "file": "screens/bugs/mobile/home-choosing-a-city-updates-the-page-fc0a7aae-r1-1.jpg",
+          "note": "FAILED: the doctors section switches to Karachi"
+        }
+      ],
+      "has_video": false,
+      "has_trace": true,
+      "duration_ms": 17059
+    },
+    {
+      "file": "home.spec.js",
+      "project": "desktop",
+      "title": "home: choosing a city updates the page",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "city",
+          "description": " → Karachi"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2346
+    },
+    {
+      "file": "home.spec.js",
+      "project": "mobile",
+      "title": "home: the menu opens and lists the main sections",
+      "status": "pass",
+      "error": null,
+      "annotations": [],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 823
+    },
+    {
+      "file": "home.spec.js",
+      "project": "desktop",
+      "title": "home: the menu opens and lists the main sections",
+      "status": "flaky",
+      "error": null,
+      "annotations": [],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 679
+    },
+    {
+      "file": "home.spec.js",
+      "project": "mobile",
+      "title": "home (phone): Helpline shows the helpline number and calls it",
+      "status": "pass",
+      "error": null,
+      "annotations": [],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 734
+    },
+    {
+      "file": "home.spec.js",
+      "project": "desktop",
+      "title": "home (phone): Helpline shows the helpline number and calls it",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "the Helpline button is in the phone bottom bar",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/home.spec.js",
+            "line": 132,
+            "column": 8
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 48
+    },
+    {
+      "file": "home.spec.js",
+      "project": "mobile",
+      "title": "home: app download links point to the stores",
+      "status": "pass",
+      "error": null,
+      "annotations": [],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 507
+    },
+    {
+      "file": "home.spec.js",
+      "project": "desktop",
+      "title": "home: app download links point to the stores",
+      "status": "pass",
+      "error": null,
+      "annotations": [],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 480
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "mobile",
+      "title": "screenshot /",
+      "status": "pass",
+      "error": null,
+      "annotations": [],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2509
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "desktop",
+      "title": "screenshot /",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/?__cf_chl_rt_tk=Clf-eRu4YGB30iDBvd_GVW0wGKuJoiTDcT8hq2yEJ_eXo8HhO_UsmmiatmMtdZJYTL0rzFtfV9nGlwiGzI0nXHw6okBm22RMnVDscbOxHs1pqmf4IDVHEQni9fp1BzNeY1hnNprHwrDRi-nHH7O6q-VWI8tZGGEqCp"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 172
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "mobile",
+      "title": "screenshot /doctors/pediatrician",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/pediatrician?__cf_chl_rt_tk=CqCXOrMpratBKDRzoBxFsnLjvhy8N9rjkTngiySiUqG32hTNU71BL6mYCzr_GJMq3uGmC7ocBOyTpBZrtZt6CeND7fMlUqhcP5OPKJmc7kfO-ooFpqGt6zbgwnzQnUk9HTBfooKoc86oet"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 112
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "desktop",
+      "title": "screenshot /doctors/pediatrician",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/pediatrician?__cf_chl_rt_tk=CpK97aOJ4vc99Paul-07pfFtUat-LQrWUjByE6AhcS7mTtII15nVjHhn6iAHh8PX3PQNTDH2FQquZBTnYKqT2qdV7e-fR3ZWCuCYmKnSdc5ixhVjufdf-r6gioUohNws_dmEcCoylS91om"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 145
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "mobile",
+      "title": "screenshot /doctors/gastroenterologist",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/gastroenterologist?__cf_chl_rt_tk=Cj3tiL3OmsJKeUhnb7xU78ajHQbX9leHDI88eaYJsPrFiYE5byL9rUKBMF4r2B0Ks1JtQHcPpD1QIuMh20vK_n2fzAAPF0jB0zawjRCdtyw9VDMsBvF-g80lP1PEPxD3DI3e2YQ_"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 122
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "desktop",
+      "title": "screenshot /doctors/gastroenterologist",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/gastroenterologist?__cf_chl_rt_tk=CtvORKsj0Cwosznza-g-4jHmIQJUKZQhmsvrTDFz4g4MkBK1CNFSPEsf9t4GId46q171bXtwl0qxlrYAJaQHMK4ahm1KC1UDJO2vc5adFQ77eDeVJvenb6CWdQLh_p5FjPWG57iZ"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 114
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "mobile",
+      "title": "screenshot /doctors/urologist",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/urologist?__cf_chl_rt_tk=Cj0XQHQ0S9FmxgEhljThEJZJoDgQNp-ZyP92hF5T0j1k0Vi8Cp5mQ-LMFv-YQSK_1L65INiq-d2bbUMRn9d2LloGq1w4W1OgxhQ9S7Meh6phVSk9SITeURFFQKa96E0ABP78ktOEF-_gZlOCS"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 118
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "desktop",
+      "title": "screenshot /doctors/urologist",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/urologist?__cf_chl_rt_tk=Ct8LtFQpdkeW5HRieSoD4ZVLFeQgoTVgnUrRr56o7MSYnIraIvtYjQNufsAVnqxjgITP5udTGbunLgJ1dAOYF7_-1Fyw_79NlTqONVhgXo0pxz2ThtWa5JaDa9hAuZTfR3ycQWqI_fBIw8FCz"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 130
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "mobile",
+      "title": "screenshot /doctors/lahore/pediatrician",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/lahore/pediatrician?__cf_chl_rt_tk=Cny437hhj7WkktWMUfLMTV3jqNPzXXETzAWrIoHlYxHhhBrH8dayk3neLeOPh485gEcUujxgIbR6AU4X0iQb1VewVGcOhxdUyShNg9H1QxPzISnK9nsfGehND3sR7sznrzvb1Bc"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 120
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "desktop",
+      "title": "screenshot /doctors/lahore/pediatrician",
+      "status": "pass",
+      "error": null,
+      "annotations": [],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2101
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "mobile",
+      "title": "screenshot /doctors/karachi/gastroenterologist",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/karachi/gastroenterologist?__cf_chl_rt_tk=CoBdR_2r2L1C6Mg9QdluEngAStADdcieCUY0xyZ3fj54eRTKe1RlvT8RkoVUFqylMhmnmDwuPRdnrN347_wK6I4Mqz7PDiXib80uS3bz2-2NGkA6dhFT9VoXslc0H5o2"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 116
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "desktop",
+      "title": "screenshot /doctors/karachi/gastroenterologist",
+      "status": "pass",
+      "error": null,
+      "annotations": [],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2354
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "mobile",
+      "title": "screenshot /doctors/lahore/urologist",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/lahore/urologist?__cf_chl_rt_tk=CkSnoTrh4SQOfiVxzxmPpDSTGPaNBlnGgSmUfQqxZOwMsTLpnvSEWoDbBsrJMiBXIhwO0-jeSXqTObN2Ab6uJr1a17BSdiYtR7cCLwyiT6dzBgJTf-0FR2PC6DsRNC39Lc1Pv-wbuT"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 108
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "desktop",
+      "title": "screenshot /doctors/lahore/urologist",
+      "status": "pass",
+      "error": null,
+      "annotations": [],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2195
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "mobile",
+      "title": "screenshot /doctors/dermatologist",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/dermatologist?__cf_chl_rt_tk=Cty_A4yfUQOXLOoxB_S5tGstI4RFsTbNK7XqfgmY7TGVfRnqpUSP2xVUoR6GSEIhf-c1MQ9si0md9T8u675eK5JZ65dVc5pDm2DjEDXAUnHAiPHHkoQZjrFkn5AsS4LhgAd1h2RtD4BNj"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 130
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "desktop",
+      "title": "screenshot /doctors/dermatologist",
+      "status": "pass",
+      "error": null,
+      "annotations": [],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 4659
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "mobile",
+      "title": "screenshot /doctors/lahore/dermatologist",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/lahore/dermatologist?__cf_chl_rt_tk=Cim9ioQTESI9w4zK0n6l4a3NakzuXb9Nooo3Jt6TldS4iWlwNgCMY1KP-n19y6BOlmV7dOYHirXUa5qOTBJiVEXJUSP5iclc-6uIzxxlrbWFrzOztE0Hstu5ZMbXHWC-YTQoHH"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 120
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "desktop",
+      "title": "screenshot /doctors/lahore/dermatologist",
+      "status": "pass",
+      "error": null,
+      "annotations": [],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1837
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "mobile",
+      "title": "screenshot /doctors/gynecologist",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/gynecologist?__cf_chl_rt_tk=CtJGxVAoHe8i5jQcWAw7kPy1-BImnYXxcpGWyCjzW8xrkfHDMHsX53RJKa5KXS0-CS76evcp8CqKhDMyHNc729XPv4titJhg__pfCuRnHm-UZtWsZwxhnp3hWc_BRBHakhHyzraKeztPfb"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 136
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "desktop",
+      "title": "screenshot /doctors/gynecologist",
+      "status": "pass",
+      "error": null,
+      "annotations": [],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 1841
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "mobile",
+      "title": "screenshot /labs",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/labs?__cf_chl_rt_tk=CktRzi_5C0dTEghMU328fGCZfOdFlDC6h9lAGMv7EXJK1hUkd-aB1__oXNdsvOoqa4JbtKn8bzxYa7S8GkQ0MKdPqiUIovarvAh5hcx0FjkXz9phMbOaQeS7EV4oN7j5MDSE3n3qgpA024VnGGEIU-KCScZFqO"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 119
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "desktop",
+      "title": "screenshot /labs",
+      "status": "pass",
+      "error": null,
+      "annotations": [],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 3082
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "mobile",
+      "title": "screenshot /medicines",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/medicines?__cf_chl_rt_tk=CnKJBQsmuyreP_YHNNxEUb7sbwrCgkiFzhAkN0B587vPwgVFlZ2-hCqf-py1k7vNpXK4CZi326IRJZFSBguCHRdnCVb8XsMwQJDuh6lLRefYNI84hTQhhNlJvrC1PfEzt98gH4zqsDGXwHftqhI_lg8tq"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 157
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "desktop",
+      "title": "screenshot /medicines",
+      "status": "pass",
+      "error": null,
+      "annotations": [],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 2541
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "mobile",
+      "title": "screenshot /surgeries",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/surgeries?__cf_chl_rt_tk=CnLf5UMeLYeJMioB2KLdKFWmvOpXJP2wbqnlpSzPebERFQZR2BOv4ZSiiRFIiHWbbIPWqyVOAcUXf4wU-sgleWk3yHlUVAYI7tWFsPUs_LOfqzQ5dDUM0djG57OgsV8IIdicU8rc3hWX1qgPcp03mi7pY"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 119
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "desktop",
+      "title": "screenshot /surgeries",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/surgeries?__cf_chl_rt_tk=CrxIwZLETUJfSVD6HXydSk0L0h59X640t3JcCDoQ-vF0H1pCv9XelKXu49RVRnbhLkmVzFk5WaC8Ui0TTk7AlXURZIuqACxsaEDKwkFu3nkJGs05N6gIg_Z6clR8kVWIfdPHVpUJFhgN1E_8JOTTY1Vaw"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 176
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "mobile",
+      "title": "screenshot /doctors/lahore/dermatologist/prof-dr-ehsan-bhatti-testing-account",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/lahore/dermatologist/prof-dr-ehsan-bhatti-testing-account?__cf_chl_rt_tk=Cj9a1HjoiSPgnYEU6pA0F09aEaIWX4S4CPnQE_CIws69KmZUvJgEonTIc3w3CHa_6bTKlE7-chr1vrteM4LbnfZWmA25nds-3"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 106
+    },
+    {
+      "file": "screens.spec.js",
+      "project": "desktop",
+      "title": "screenshot /doctors/lahore/dermatologist/prof-dr-ehsan-bhatti-testing-account",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/lahore/dermatologist/prof-dr-ehsan-bhatti-testing-account?__cf_chl_rt_tk=CtBMaFcYYwqzSfpHJg8VuRXpF_N9mev1JDKulBsLuAbaGylrONlc6CxGAlgBLjvRNzu7SONmNORInIJuEgZzq_tgKA-xKX81t"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 200
+    },
+    {
+      "file": "speed.spec.js",
+      "project": "mobile",
+      "title": "phone speed and first screen: /doctors/lahore/pediatrician",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/lahore/pediatrician: 429 Just a moment..."
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 379
+    },
+    {
+      "file": "speed.spec.js",
+      "project": "mobile",
+      "title": "phone speed and first screen: /doctors/karachi/gastroenterologist",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/karachi/gastroenterologist: 429 Just a moment..."
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 379
+    },
+    {
+      "file": "speed.spec.js",
+      "project": "mobile",
+      "title": "phone speed and first screen: /doctors/lahore/urologist",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/lahore/urologist: 429 Just a moment..."
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 359
+    },
+    {
+      "file": "speed.spec.js",
+      "project": "mobile",
+      "title": "phone speed and first screen: /doctors/gynecologist",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "lab_lcp_ms",
+          "description": "132"
+        },
+        {
+          "type": "lab_cls",
+          "description": "0.001"
+        },
+        {
+          "type": "viewport",
+          "description": "412x839"
+        },
+        {
+          "type": "sideways_px",
+          "description": "0"
+        },
+        {
+          "type": "first_book_bottom_px",
+          "description": "689"
+        },
+        {
+          "type": "first_book_sticky",
+          "description": "false"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 4549
+    },
+    {
+      "file": "speed.spec.js",
+      "project": "mobile",
+      "title": "phone speed and first screen: /doctors/lahore/dermatologist",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "lab_lcp_ms",
+          "description": "76"
+        },
+        {
+          "type": "lab_cls",
+          "description": "0.001"
+        },
+        {
+          "type": "viewport",
+          "description": "412x839"
+        },
+        {
+          "type": "role",
+          "description": "old-site control"
+        },
+        {
+          "type": "sideways_px",
+          "description": "0"
+        },
+        {
+          "type": "first_book_bottom_px",
+          "description": "785"
+        },
+        {
+          "type": "first_book_sticky",
+          "description": "false"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 4640
+    },
+    {
+      "file": "speed.spec.js",
+      "project": "mobile",
+      "title": "phone speed and first screen: /medicines",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "lab_lcp_ms",
+          "description": "744"
+        },
+        {
+          "type": "lab_cls",
+          "description": "0"
+        },
+        {
+          "type": "viewport",
+          "description": "412x839"
+        },
+        {
+          "type": "sideways_px",
+          "description": "0"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 4069
+    },
+    {
+      "file": "speed.spec.js",
+      "project": "mobile",
+      "title": "phone speed and first screen: /",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "lab_lcp_ms",
+          "description": "224"
+        },
+        {
+          "type": "lab_cls",
+          "description": "0.02"
+        },
+        {
+          "type": "viewport",
+          "description": "412x839"
+        },
+        {
+          "type": "sideways_px",
+          "description": "0"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 3690
+    },
+    {
+      "file": "tracking.spec.js",
+      "project": "mobile",
+      "title": "new-site listing sends exactly one GA4 page_view with site_version=next",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/pediatrician?__cf_chl_rt_tk=CpBpXU5F9ddHXt-zHfP_GXyA0rVvLUS5RpWON3M-6YaoZ3fHMyjkP82VC0qWIQllYHZWw2vfb32PI8vcHd_hwEvvuTUInTnnXtuaaxr18tzXjqigSnvOqbedQkLQXxrozGg9rFj1i_LlM3"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 134
+    },
+    {
+      "file": "tracking.spec.js",
+      "project": "desktop",
+      "title": "new-site listing sends exactly one GA4 page_view with site_version=next",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "page_views",
+          "description": "1"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 12851
+    },
+    {
+      "file": "tracking.spec.js",
+      "project": "mobile",
+      "title": "new-site lab pages send site_version=next (known bug TR-003)",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/labs?__cf_chl_rt_tk=CitCdqgBmQl5knhUlSkYW6kJvJ98yXxgCp7eup3XPw2jsl85ziPX-uLFn-UyLHMuU4coK24Ei9XXl3mNdur3zGs7A5rkzZjKdUoL4pO1dTrG3yCH0VXrIR_pZwfc6SbxsFA4nMXjjAIrrZO-PR2rkZFE2NSX7T"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 138
+    },
+    {
+      "file": "tracking.spec.js",
+      "project": "desktop",
+      "title": "new-site lab pages send site_version=next (known bug TR-003)",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "page_views",
+          "description": "next"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 12949
+    },
+    {
+      "file": "tracking.spec.js",
+      "project": "mobile",
+      "title": "a 50/50 profile sends one page_view and reports which version was served",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/lahore/dermatologist/dr-umer-mushtaq?__cf_chl_rt_tk=CptZtaPzA_LhPF6o75bHf3L8O1aFUfCg9UOev890ttX-P699VO-FbEd4I0lUqKfYSlTSjNi5wOHyyD4_Qs8qcT11kFno9ufDQZUu_EdCgggs91jL4qCGMH"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 148
+    },
+    {
+      "file": "tracking.spec.js",
+      "project": "desktop",
+      "title": "a 50/50 profile sends one page_view and reports which version was served",
+      "status": "pass",
+      "error": null,
+      "annotations": [
+        {
+          "type": "version_served",
+          "description": "legacy"
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 16485
+    },
+    {
+      "file": "tracking.spec.js",
+      "project": "mobile",
+      "title": "home page sends exactly one GA4 page_view",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/?__cf_chl_rt_tk=CtGoOGmwvW_NREve3P8JZ9nCwQR-rThBkptA4tOYU-95PKdmz-LD-rLT3dYpMTxfH_WeTsfh-RpO09Zh19_egDlrLRAlyEstwog9jo6_s7IX8LAcHrIKZe8kfgff5j4OYViRwdVQIkk_EXy5o8w0lEKnHam2IQZ8Th"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 149
+    },
+    {
+      "file": "tracking.spec.js",
+      "project": "desktop",
+      "title": "home page sends exactly one GA4 page_view",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/?__cf_chl_rt_tk=CpLFyAs7P1NDwPTOKQFInbQdIoWnUsm-XxxOxi1DnmKBedPihvAyEDbewrDTz-Myu7v8hz1Rnr_yM8_ZUjDj_Nz9NwSe-GolTj_7oyw3xpaZMxZ4HfsWHh2tYP0KcSZms_blX58Rviz7vMdw6_k6MsvGgf9ChWjREW"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 157
+    },
+    {
+      "file": "booking-full.spec.js",
+      "project": "booking-full",
+      "title": "old site: in-clinic booking completes on the Unaiza Nisar test profile",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/lahore/psychiatrist/dr-unaiza-nisar-testing-account?__cf_chl_rt_tk=CinRmFwZl3u3u3q8dp-GYnwhXtQRxFo6-enffKlPbHyoneCrf-L-AmshZghMZEQERm_6T9anbyRLsdg5eOnYOdly7GH5OSfjPJ2DYdi"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 156
+    },
+    {
+      "file": "booking-full.spec.js",
+      "project": "booking-full",
+      "title": "new site: in-clinic booking reaches the OTP step (manual run: completes) on the Ehsan Bhatti test profile",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/lahore/dermatologist/prof-dr-ehsan-bhatti-testing-account?__cf_chl_rt_tk=Cp_Map0-UMnpAAMnSTPMUhQ_vUax1BUp9eW_XCrlXHo4asH9XNiMTEZ4gr2laTMH0OcTnX4djca9n-bnSDHYMQP7JNAeOEjEs"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 170
+    },
+    {
+      "file": "booking-full.spec.js",
+      "project": "booking-full",
+      "title": "video consultation: booking reaches the card payment page with the right amount (no payment)",
+      "status": "not_run",
+      "error": null,
+      "annotations": [
+        {
+          "type": "blocked",
+          "description": "https://www.marham.pk/doctors/lahore/psychiatrist/dr-unaiza-nisar-testing-account?__cf_chl_rt_tk=CsDBrE8YyCqEiuXcN3qQICVi_6abtTv1lIwfDzjdL1jIBQApvVoAey_GBJSIi5hHKee6KFSJN3d3omNnSzbhKedg5F3eJOZK6_dbLaW"
+        },
+        {
+          "type": "skip",
+          "description": "Cloudflare blocked the test machine (429 or security page): test problem, not a site result",
+          "location": {
+            "file": "/home/runner/work/marham-website-qa/marham-website-qa/tests/guard.js",
+            "line": 35,
+            "column": 10
+          }
+        }
+      ],
+      "bug_screenshots": [],
+      "has_video": false,
+      "has_trace": false,
+      "duration_ms": 142
+    }
+  ],
+  "screens": [
+    "screens/bugs/desktop/home-a-search-with-no-match-tells-the-patient-68c55e6e-r0-1.jpg",
+    "screens/bugs/desktop/home-a-search-with-no-match-tells-the-patient-68c55e6e-r1-1.jpg",
+    "screens/bugs/desktop/home-cookie-banner-is-shown-to-a-first-time-visitor-and-clos-23ecc26e-r0-1.jpg",
+    "screens/bugs/desktop/home-cookie-banner-is-shown-to-a-first-time-visitor-and-clos-23ecc26e-r1-1.jpg",
+    "screens/bugs/desktop/home-the-menu-opens-and-lists-the-main-sections-9c96742d-r0-1.jpg",
+    "screens/bugs/desktop/home-video-consultation-specialty-a-doctor-listing-90c2aa73-r0-1.jpg",
+    "screens/bugs/mobile/home-a-search-with-no-match-tells-the-patient-68c55e6e-r0-1.jpg",
+    "screens/bugs/mobile/home-a-search-with-no-match-tells-the-patient-68c55e6e-r1-1.jpg",
+    "screens/bugs/mobile/home-choosing-a-city-updates-the-page-fc0a7aae-r0-1.jpg",
+    "screens/bugs/mobile/home-choosing-a-city-updates-the-page-fc0a7aae-r1-1.jpg",
+    "screens/bugs/mobile/home-cookie-banner-is-shown-to-a-first-time-visitor-and-clos-23ecc26e-r0-1.jpg",
+    "screens/bugs/mobile/home-cookie-banner-is-shown-to-a-first-time-visitor-and-clos-23ecc26e-r1-1.jpg",
+    "screens/bugs/mobile/home-in-clinic-visit-specialty-city-listing-74e33da1-r0-1.jpg",
+    "screens/bugs/mobile/home-in-clinic-visit-specialty-city-listing-74e33da1-r1-1.jpg",
+    "screens/bugs/mobile/home-main-heading-and-service-tiles-are-shown-7d56d9da-r0-1.jpg",
+    "screens/bugs/mobile/home-search-suggests-a-specialty-and-opens-its-listing-807742d5-r0-1.jpg",
+    "screens/bugs/mobile/home-search-suggests-a-specialty-and-opens-its-listing-807742d5-r1-1.jpg",
+    "screens/desktop/doctors-dermatologist.jpg",
+    "screens/desktop/doctors-gynecologist.jpg",
+    "screens/desktop/doctors-karachi-gastroenterologist.jpg",
+    "screens/desktop/doctors-lahore-dermatologist.jpg",
+    "screens/desktop/doctors-lahore-pediatrician.jpg",
+    "screens/desktop/doctors-lahore-urologist.jpg",
+    "screens/desktop/labs.jpg",
+    "screens/desktop/medicines.jpg",
+    "screens/mobile/home.jpg"
+  ]
+}
