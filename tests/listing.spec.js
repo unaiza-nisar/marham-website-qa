@@ -216,6 +216,44 @@ test('listing: "Book Video Call" opens the booking page on video with the same f
   await expect.soft(page.getByRole('button', { name: /^book video consultation$/i }), 'the button says "Book Video Consultation"').toBeVisible();
 });
 
+// Name as a patient would type it: without "Asst. Prof. Dr." and similar titles.
+const plainName = (n) => n.replace(/^((asst|assist|assoc|prof|dr|mr|ms|mrs)\.?\s+)+/i, '').trim();
+
+test('listing: searching a doctor’s name suggests the doctor and opens the profile', async ({ page }, info) => {
+  // A doctor from page 3, so the doctor is not already on screen.
+  await openListing(page, `${MAIN}?page=3`);
+  const card = (await listing.readCards()).reverse().find((c) => c.name && c.profile && c.profile.startsWith(`${MAIN}/`));
+  test.skip(!card, 'no doctor with a profile on page 3');
+  const name = plainName(card.name);
+  info.annotations.push({ type: 'searched', description: `${name} (${card.profile})` });
+
+  await openListing(page);
+  await listing.typeSearch(name);
+  // Common names match doctors of other specialties too, so pick the pediatrician. The matched
+  // words are highlighted as separate pieces, which can leave no space between them in the text,
+  // so the name is matched with optional spaces.
+  const nameRe = new RegExp(name.split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*'), 'i');
+  const option = listing.searchResults.getByRole('option')
+    .filter({ hasText: nameRe })
+    .filter({ hasText: /pediatrician/i }).first();
+  await expect(option, 'the doctor is suggested while typing').toBeVisible({ timeout: 15_000 });
+  await option.click();
+  await page.waitForURL((u) => u.pathname === card.profile, { timeout: 30_000 });
+  await expect(page.locator('h1').first(), 'the doctor’s profile opens').toContainText(name.split(' ')[0]);
+});
+
+test('listing: a search with no match tells the patient', async ({ page }, info) => {
+  await openListing(page);
+  await listing.typeSearch('qqzzxxw');
+  await page.waitForTimeout(3000);
+  const options = await listing.searchResults.getByRole('option').count().catch(() => 0);
+  const message = await page.getByText(/no (results|doctors?|match)|not found|nothing found|couldn.?t find/i).first().isVisible().catch(() => false);
+  info.annotations.push({ type: 'no_match', description: `suggestions=${options}, message=${message}` });
+  expect(options, 'nothing is suggested for nonsense').toBe(0);
+  if (!message) await markBug(page, info, listing.search, 'Search for "qqzzxxw": no results and no message');
+  expect.soft(message, 'a "no results" message is shown').toBe(true);
+});
+
 for (const path of OTHERS) {
   test(`listing ${path}: cards load and Book opens the doctor’s booking page`, async ({ page }) => {
     await openListing(page, path);

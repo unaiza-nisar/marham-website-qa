@@ -13,9 +13,14 @@ function walk(suite, file) {
   for (const spec of suite.specs || []) {
     for (const t of spec.tests || []) {
       const last = t.results[t.results.length - 1] || {};
-      const status = t.status === 'expected' ? 'pass' : t.status === 'skipped' ? 'not_run' : t.status === 'flaky' ? 'flaky' : 'fail';
+      let status = t.status === 'expected' ? 'pass' : t.status === 'skipped' ? 'not_run' : t.status === 'flaky' ? 'flaky' : 'fail';
       // Annotations of the last attempt only (older versions listed them twice after a retry).
-      const annotations = (last.annotations && last.annotations.length ? last.annotations : t.annotations) || [];
+      const annotations = [...((last.annotations && last.annotations.length ? last.annotations : t.annotations) || [])];
+      // Cloudflare's security page appeared mid-check (tests/fixtures.js): a test problem, not a bug.
+      if (status === 'fail' && annotations.some((a) => a.type === 'blocked_midtest')) {
+        status = 'not_run';
+        annotations.push({ type: 'skip', description: 'Cloudflare showed its security page during the check: test problem, not a site result' });
+      }
       const bug_screenshots = annotations.filter((a) => a.type === 'bug_screenshot').map((a) => {
         const [file, ...note] = String(a.description).split(' :: ');
         return { file, note: note.join(' :: ') };
@@ -23,7 +28,7 @@ function walk(suite, file) {
       const att = last.attachments || [];
       tests.push({
         file: spec.file || file, project: t.projectName, title: spec.title, status,
-        error: last.error ? strip(last.error.message).slice(0, 600) : null,
+        error: status === 'not_run' ? null : (last.error ? strip(last.error.message).slice(0, 600) : null),
         annotations: annotations.filter((a) => a.type !== 'bug_screenshot'),
         bug_screenshots,
         has_video: att.some((a) => a.name === 'video'),

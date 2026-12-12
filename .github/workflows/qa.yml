@@ -20,6 +20,12 @@ on:
           - booking           # Book button and fee on the test profiles, no submit
           - home              # home page: search, tiles, city, menu, helpline, cookie banner
           - links             # broken links on the home page
+          - listing           # new-site doctor listings: filters, Load More, search, Book (read-only)
+          - profiles          # the 19 profiles in the 50/50 test, both versions (read-only)
+          - split             # the 4-specialty 50/50 listing split: each group gets its own site (T1)
+          - sections          # hospitals, Health Hub, forum, labs, medicines: page rules over HTTP (read-only)
+          - labs              # lab tests: search, filters, Add, home-collection form (never confirms)
+          - medicines         # medicine search, medicine page, order form errors (never submits)
           - smoke
           - seo
           - onpage
@@ -47,7 +53,7 @@ env:
 jobs:
   qa:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     outputs:
       publish: ${{ steps.pick.outputs.publish }}
     steps:
@@ -75,6 +81,9 @@ jobs:
       - name: Run tests (booking-full makes real test bookings on the 3 test profiles)
         env:
           QA_PHONE: ${{ secrets.QA_PHONE }}   # repository secret; masked in logs, never in the report
+          # Lets Cloudflare recognise this test machine (a developer adds a matching rule). Empty
+          # until the secret is added; then tests stop being blocked by the security page.
+          QA_CF_TOKEN: ${{ secrets.QA_CF_TOKEN }}
         run: npx playwright test ${{ steps.pick.outputs.args }}
         continue-on-error: true   # failures are findings for the agent, not a broken pipeline
       - name: Summarize (for the QA agent and this run's Summary page)

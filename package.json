@@ -17,6 +17,10 @@
     "test:listing": "playwright test tests/listing.spec.js",
     "test:profiles": "playwright test tests/profiles.spec.js",
     "test:links": "playwright test tests/links.spec.js",
+    "test:split": "playwright test tests/split.spec.js",
+    "test:sections": "playwright test tests/sections.spec.js",
+    "test:labs": "playwright test tests/labs.spec.js",
+    "test:medicines": "playwright test tests/medicines.spec.js",
     "test:after-deploy": "playwright test tests/smoke.spec.js tests/home.spec.js tests/booking.spec.js tests/tracking.spec.js",
     "report": "playwright show-report results/html",
     "summarize": "node scripts/summarize.mjs"

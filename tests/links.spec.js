@@ -9,6 +9,9 @@ const MAX_LINKS = 150; // safety cap per page
 
 function internalLinks(html, base) {
   const out = new Set();
+  // Only real links: text inside <script> and <style> (e.g. a template like href="+suggestion.url+")
+  // is page code, not a link a visitor or Google can follow.
+  html = html.replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<style\b[\s\S]*?<\/style>/gi, '');
   for (const m of html.matchAll(/<a\b[^>]*\bhref\s*=\s*["']([^"'#][^"']*)["']/gi)) {
     let u;
     try { u = new URL(m[1].replace(/&amp;/g, '&'), base); } catch { continue; }

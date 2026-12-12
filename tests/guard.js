@@ -88,4 +88,25 @@ async function skipIfBookingLimit(page, doctor) {
   test.skip(true, note);
 }
 
-module.exports = { politeGet, skipIfBlocked, skipIfBookingLimit, topVisible, setValue, sleep };
+// Safety net for order and booking forms (labs, medicines): any POST/PUT/PATCH/DELETE to a Marham
+// address is stopped before it leaves the browser, so no real order or booking can ever be made,
+// even if a click lands on a submit button by mistake. Analytics and Cloudflare's own calls pass.
+// Returns the list of stopped requests: if a form sent something when it should not have
+// (e.g. an empty form), the test can say so.
+async function blockOrders(page) {
+  const stopped = [];
+  await page.route('**/*', (route) => {
+    const req = route.request();
+    const url = req.url();
+    let host = '';
+    try { host = new URL(url).hostname; } catch { /* ignore */ }
+    if (req.method() !== 'GET' && /(^|\.)marham\.pk$/.test(host) && !/\/cdn-cgi\//.test(url)) {
+      stopped.push(`${req.method()} ${url.split('?')[0]}`);
+      return route.abort();
+    }
+    return route.continue();
+  });
+  return stopped;
+}
+
+module.exports = { politeGet, skipIfBlocked, skipIfBookingLimit, topVisible, setValue, sleep, blockOrders };

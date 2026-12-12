@@ -26,12 +26,14 @@ module.exports = defineConfig({
     // Videos: only the high-priority browser checks (booking.spec.js, speed.spec.js) keep one,
     // and only when they fail. See test.use({ video }) at the top of those files.
     video: 'off',
-    extraHTTPHeaders: { 'X-Marham-QA': '1' },
+    // X-QA-Token: a secret code Cloudflare can use to let this test machine through its security
+    // page (repository secret QA_CF_TOKEN + a Cloudflare rule made by a developer). Never printed.
+    extraHTTPHeaders: { 'X-Marham-QA': '1', ...(process.env.QA_CF_TOKEN ? { 'X-QA-Token': process.env.QA_CF_TOKEN } : {}) },
   },
   projects: [
-    { name: 'api', testMatch: /(smoke|seo|onpage|links)\.spec\.js/ },
-    { name: 'mobile', testMatch: /(booking|tracking|screens|speed|home|listing|profiles)\.spec\.js/, use: { ...devices['Pixel 7'] } },
-    { name: 'desktop', testMatch: /(tracking|screens|home|listing)\.spec\.js/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'api', testMatch: /(smoke|seo|onpage|links|split|sections)\.spec\.js/ },
+    { name: 'mobile', testMatch: /(booking|tracking|screens|speed|home|listing|profiles|labs|medicines)\.spec\.js/, use: { ...devices['Pixel 7'] } },
+    { name: 'desktop', testMatch: /(tracking|screens|home|listing|labs|medicines)\.spec\.js/, use: { ...devices['Desktop Chrome'] } },
     // Real bookings: never retried (a retry would book twice), and no trace or video, because the
     // public report must never show the test phone number.
     { name: 'booking-full', testMatch: /booking-full\.spec\.js/, retries: 0,

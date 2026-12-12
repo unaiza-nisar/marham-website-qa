@@ -24,6 +24,17 @@ class ListingPage {
     this.gender = page.locator('#doctor-gender');
     this.fee = page.locator('#doctor-fee');
     this.sort = page.locator('#doctor-sort');
+    // Search box above the list ("Search by Doctors"); suggestions appear in #doctor-search-results
+    // as role=option items (mapped 13 Dec 2026). Tapping a doctor opens the profile.
+    this.search = page.getByPlaceholder('Search by Doctors');
+    this.searchResults = page.locator('#doctor-search-results');
+  }
+
+  // Types like a person (letter by letter), so the site's search-as-you-type runs.
+  async typeSearch(text) {
+    await this.search.click();
+    await this.page.waitForTimeout(500);
+    await this.search.pressSequentially(text, { delay: 90 });
   }
 
   toggle(name) { return this.page.getByRole('button', { name, exact: true }); }
