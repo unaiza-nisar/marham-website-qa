@@ -14,6 +14,8 @@
     "test:booking": "playwright test tests/booking.spec.js",
     "test:booking-full": "playwright test --project=booking-full",
     "test:home": "playwright test tests/home.spec.js",
+    "test:listing": "playwright test tests/listing.spec.js",
+    "test:profiles": "playwright test tests/profiles.spec.js",
     "test:links": "playwright test tests/links.spec.js",
     "test:after-deploy": "playwright test tests/smoke.spec.js tests/home.spec.js tests/booking.spec.js tests/tracking.spec.js",
     "report": "playwright show-report results/html",

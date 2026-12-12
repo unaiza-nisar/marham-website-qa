@@ -9,8 +9,11 @@
 //      Goes up to the OTP screen and stops (the OTP goes to WhatsApp; nobody can type it).
 //   3. Video consultation: Unaiza Nisar test profile, up to the card payment page (XPay).
 //      It never types card details and never pays.
+//   4. New site, video consultation: Ehsan Bhatti test profile. Stops just before "Book Video
+//      Consultation" (no WhatsApp code is sent on the daily run).
 // Manual (MANUAL_OTP=1, run on a laptop with --headed): test 2 waits for you to type the OTP
-// in the browser window, then checks the booking is confirmed.
+// in the browser window, then checks the booking is confirmed. Test 4 submits, waits for the OTP,
+// then records the payment step. It never chooses a payment method and never pays.
 //
 // Site rule: QA TEST cannot have more than 2 "In Process" appointments with the same doctor.
 // When a booking is refused for that reason the test is skipped with a "booking_limit" note
@@ -165,5 +168,57 @@ test('video consultation: booking reaches the card payment page with the right a
     { type: 'test_booking', description: `video request ${requestId}, unpaid` },
     { type: 'stopped_at', description: 'card payment page (no card typed, nothing paid)' },
   );
+  recordEvents(info, events);
+});
+
+test('new site: video consultation reaches the payment step (daily: up to the Book button; manual: after the OTP)', async ({ page, context }, info) => {
+  if (MANUAL) test.setTimeout(300_000);
+  const events = await captureAndSilenceBeacons(page);
+  const booking = new NewBookingPage(page);
+  await NewBookingPage.forceNewSite(context, BASE_URL, NEW_PROFILE_COOKIE);
+  const res = await page.goto(NEW_PROFILE, { waitUntil: 'domcontentloaded' });
+  await skipIfBlocked(page, res);
+  expect(res && res.headers()['x-ab-variant'], 'the 50/50 cookie serves the new site').toBe('new');
+
+  const { fee } = await booking.chooseVideo();
+  await booking.chooseTomorrow();
+  const time = await booking.chooseLastTime();
+  info.annotations.push({ type: 'slot', description: `video · tomorrow ${time} · Rs ${fee}` });
+  await expect(booking.summary, 'the summary line names video consultation').toContainText(/video consultation/i);
+  if (fee) await expect.soft(booking.summary, `the summary shows the video fee (Rs ${fee})`).toContainText(new RegExp(`Rs\\.?\\s?${fee.toLocaleString('en-US')}\\b`));
+  await booking.fillDetails(PHONE_10, PATIENT, 'video');
+
+  if (!MANUAL) {
+    info.annotations.push({ type: 'stopped_at', description: 'Book Video Consultation (daily run; nothing submitted, no OTP sent)' });
+    recordEvents(info, events);
+    return;
+  }
+  await booking.submitAndExpectOtp('video').catch(async (e) => {
+    await skipIfBookingLimit(page, 'Prof. Dr. Ehsan Bhatti (Testing Account), video');
+    throw e;
+  });
+  console.log('\n>>> Type the 4-digit OTP from WhatsApp in the browser window and tap the verify button. Waiting up to 4 minutes...\n');
+  // After the OTP the site should move to a payment step. Wait for the page to change.
+  const start = page.url();
+  await page.waitForURL((u) => u.href !== start && !/#/.test(u.href.replace(start, '')), { timeout: 240_000 }).catch(async (e) => {
+    await skipIfBookingLimit(page, 'Prof. Dr. Ehsan Bhatti (Testing Account), video');
+    throw e;
+  });
+  await page.waitForLoadState('domcontentloaded');
+  await page.waitForTimeout(3000);
+  const text = await page.locator('body').innerText();
+  const options = await page.locator('[data-payment-method], [role=radio], button, a')
+    .evaluateAll((els) => [...new Set(els.map((e) => (e.dataset.paymentMethod || e.getAttribute('aria-label') || e.innerText || '').replace(/\s+/g, ' ').trim())
+      .filter((t) => /card|jazz ?cash|easy ?paisa|bank|wallet|debit|credit/i.test(t) && t.length < 60))]);
+  const id = (page.url().match(/(\d{6,})/) || [])[1];
+  info.annotations.push(
+    { type: 'after_otp_url', description: page.url().replace(/[?#].*$/, '') },
+    { type: 'payment_options', description: options.join(', ') || 'none found' },
+    { type: 'stopped_at', description: 'payment step (nothing chosen, nothing paid)' },
+  );
+  if (id) info.annotations.push({ type: 'test_booking', description: `new-site video request ${id}, unpaid` });
+  expect.soft(/thanks/.test(page.url()), 'a video consultation goes to payment, not straight to the thank-you page').toBe(false);
+  expect.soft(options.length, 'payment options are offered').toBeGreaterThan(0);
+  if (fee) expect.soft(text, `the payment step shows the video fee (Rs ${fee})`).toMatch(new RegExp(`Rs\\.?\\s?${fee.toLocaleString('en-US')}\\b`));
   recordEvents(info, events);
 });

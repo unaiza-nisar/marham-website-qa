@@ -30,8 +30,8 @@ module.exports = defineConfig({
   },
   projects: [
     { name: 'api', testMatch: /(smoke|seo|onpage|links)\.spec\.js/ },
-    { name: 'mobile', testMatch: /(booking|tracking|screens|speed|home)\.spec\.js/, use: { ...devices['Pixel 7'] } },
-    { name: 'desktop', testMatch: /(tracking|screens|home)\.spec\.js/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'mobile', testMatch: /(booking|tracking|screens|speed|home|listing|profiles)\.spec\.js/, use: { ...devices['Pixel 7'] } },
+    { name: 'desktop', testMatch: /(tracking|screens|home|listing)\.spec\.js/, use: { ...devices['Desktop Chrome'] } },
     // Real bookings: never retried (a retry would book twice), and no trace or video, because the
     // public report must never show the test phone number.
     { name: 'booking-full', testMatch: /booking-full\.spec\.js/, retries: 0,

@@ -1,14 +1,14 @@
 # What is automated (coverage map)
 
-Updated 30 Nov 2026. ✅ automated daily · 🟡 partly or manual · ❌ not automated yet.
+Updated 4 Dec 2026. ✅ automated daily · 🟡 partly or manual · ❌ not automated yet.
 When you add or change a test, update this list so anyone can answer "is X covered?" in one look.
 
 ## By page: what runs on each one
 | Page | Loads + SEO tags + size | Screens | Speed (phone) | GA4 | Patient actions | Broken links |
 |---|---|---|---|---|---|---|
 | Home `/` | ✅ smoke, onpage | ✅ | ✅ | ✅ page_view | ✅ home.spec.js (below) | ✅ links.spec.js |
-| Specialty listings (Peds, Gastro, Uro, Derm, Gyne; city + nationwide) | ✅ | ✅ | ✅ (5) | ✅ (Peds) | ❌ filters, sort, listing booking | ❌ |
-| 19 doctor profiles under 50/50 | ✅ smoke | ❌ | ❌ | ✅ (1 profile) | ❌ | ❌ |
+| Specialty listings (Peds, Gastro, Uro, Derm, Gyne; city + nationwide) | ✅ | ✅ | ✅ (5) | ✅ (Peds) | ✅ listing.spec.js (new-site listings, below) | ❌ |
+| 19 doctor profiles under 50/50 | ✅ smoke | ❌ | ❌ | ✅ (1 profile) | ✅ profiles.spec.js, both versions (below) | ❌ |
 | 3 test profiles | ✅ | ✅ (1) | ❌ | ❌ | ✅ booking, booking-full | ❌ |
 | /labs, /medicines, /surgeries | ✅ | ✅ | ✅ (/medicines) | ✅ (/labs) | ❌ | ❌ |
 | Hospitals, Health Hub, Forum, login | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
@@ -20,20 +20,51 @@ To add a page to the basic checks, add its path to `KEY_PAGES` in `tests/urls.js
 |---|---|---|
 | Heading and service tiles shown (Video, In-clinic, Labs, Medicines, Hospitals, Health Hub) | ✅ | |
 | Cookie banner shown to a first visit, closes, choice remembered | ✅ | Phone: banner covers the bottom bar until accepted (flagged) |
-| Search: "dermatologist" → suggestion → Dermatologist listing | ✅ | |
+| Search: "dermatologist" → suggestion → Dermatologist listing | ✅ | Phone: the site moves the cursor to the city box, then the window, in the first ~0.7 s; letters typed then are lost (test waits; minor) |
 | Search with no match tells the patient | ✅ | Nothing shown today (flagged) |
-| In-clinic Visit → specialty → city listing | ✅ | List and listing show different doctor counts (recorded) |
+| In-clinic Visit → specialty → city listing | ✅ | A first visit is asked for a city first (test picks Lahore). List and listing show different doctor counts (recorded) |
 | Video Consultation → specialty → listing | ✅ | Lands on /doctors/pediatrician, not a video-only list (recorded) |
 | City picker changes the page (Karachi) | ✅ | |
 | Menu: opens, main sections and links, closes | ✅ | |
 | Helpline (phone): shows 0311-1222398 and calls it | ✅ | |
 | App store links | ✅ | |
-| Every marham.pk link works, no redirects | ✅ links.spec.js | Medicines tile links to /medicine, which redirects |
+| Every marham.pk link works, no redirects | 🟡 links.spec.js | Written, not yet run. Medicines tile links to /medicine, which redirects |
 | Speed (phone) | ✅ speed.spec.js | |
 | GA4: one page_view | ✅ tracking.spec.js | |
 | Login from the home page | ❌ | Needs OTP |
 | Ask a Question (forum) | ❌ | Would post publicly |
 | Visual comparison with a saved "before" | ❌ | |
+
+## Doctor listings, new site (listing.spec.js, phone and desktop) — passed a real run on 4 Dec 2026
+Main page: /doctors/lahore/pediatrician. Read-only: never books.
+| What | Status | Notes (4 Dec 2026) |
+|---|---|---|
+| Cards: name links to the profile, a fee, a way to book; no doctor twice | ✅ | Video-only doctors' profiles are under /online-consultation/ |
+| Load More adds the next 12, no repeats, URL ?page=2 | ✅ | |
+| Online (type=2) shows only doctors with video | ✅ | |
+| In-clinic (type=1) shows only doctors with a clinic | ✅ | |
+| Available today (today=1) | ✅ | |
+| Fee "Up to Rs. 500" (fee=0:500) | ✅ | One doctor had no fee ≤ 500 on his card: the card fee was wrong (next row) |
+| **Card fees match the booking page** | ✅ (fails today) | **Bug:** Dr. Taimoor Shahid, video: card Rs. 700, booking page Rs. 500 |
+| Sort by Most experienced | ✅ | |
+| Gender: Female doctors (list changes) | ✅ | Cards don't show gender, so only the change is checked |
+| Book Appointment → booking page on that clinic, same fee, noindex | ✅ | /<doctor>/callcenter#hospital-ID |
+| Book Video Call → booking page on video, same fee | ✅ | |
+| Gastro Karachi, Urology Islamabad, Peds Pakistan: cards load, Book opens the booking page | ✅ | |
+| Phone: first Book button on the first screen | 🟡 recorded | ~824 px on an 812 px screen (just below) |
+| Search box on the listing ("Search by Doctors") | ❌ | Next |
+| Doctors Near Me (needs location permission) | ❌ | |
+
+## The 19 profiles in the 50/50 test (profiles.spec.js, phone) — passed a real run on 4 Dec 2026
+Each profile is opened as **new** and as **legacy** (cookie `ab_<doctor>`). Read-only: taps Book, never types or submits.
+| What | Status | Notes (4 Dec 2026) |
+|---|---|---|
+| The version asked for is served (x-ab-variant) | ✅ | All 18 profiles that load |
+| Book button on the first screen | ✅ | Both versions: ~780–830 px of 839 (sticky bar) |
+| Booking step: days and times offered, phone and name fields there | ✅ | **Bug:** Dr. Kanwal Zehra Zaidi (new): Atia General Hospital says "Available Today 07:00–09:00 PM" but the time box says "No open times… in the next few weeks"; Book stays disabled. Legacy offers slots |
+| Booking fee is one of the profile's fees | ✅ | |
+| Which clinic "Book Appointment" picks | 🟡 recorded | New and legacy often pick a different clinic and fee (e.g. Dr. Aisha Ahmad: new Rs 3,000, legacy Rs 2,000) |
+| Assoc. Prof. Dr. Mohammad Atiq ur Rehman | ⏭ skipped | Redirects to an old /online-consultation/ page in both versions, so it is not really in the 50/50 test |
 
 ## Booking (in-clinic)
 | What | Status | Where | Notes |
@@ -44,12 +75,13 @@ To add a page to the basic checks, add its path to `KEY_PAGES` in `tests/urls.js
 | Old site: full booking to thank-you page | ✅ | booking-full.spec.js | Real booking on the Unaiza Nisar test profile |
 | Old site: "Book Appointment" opens on a clinic option | ✅ | booking-full.spec.js | Opened on video on 30 Nov |
 | Old site: OTP asked | ✅ (recorded) | booking-full.spec.js | Not asked today (code skips it) |
-| New site: clinic → day → time → details → OTP screen | ✅ | booking-full.spec.js | Ehsan Bhatti test profile, new version forced by cookie |
-| New site: OTP verify → booked | 🟡 manual | booking-full.spec.js with MANUAL_OTP=1 | Needs a person; automatic once developers give a test OTP on staging |
+| New site: clinic → day → time → details → OTP screen | ✅ | booking-full.spec.js | Ehsan Bhatti test profile, new version forced by cookie. Clinics are a radio list since Dec; the new site also starts on video |
+| New site: OTP verify → booked | 🟡 manual | booking-full.spec.js with MANUAL_OTP=1 | Passed 4 Dec (booking 1007021379). Needs a person; automatic once developers give a test OTP on staging |
+| 2-open-appointments rule | ✅ (skips) | booking-full.spec.js | QA TEST can't have more than 2 "In Process" appointments with one doctor: the test is skipped with a `booking_limit` note; change the old ones' status in the admin panel. Not yet seen in a run |
 | Wrong OTP shows an error | ❌ | | Needs a test OTP |
 | Booking appears in My appointments | ❌ | | |
 | Cancel / reschedule | ❌ | | Out of scope for now (no cancel on the website) |
-| Booking from a listing page (modal) | ❌ | | Next to add |
+| Booking from a listing page | ✅ (up to the booking page) | listing.spec.js | The listing's Book opens /callcenter#…; booking there is the same form as the profile |
 
 ## Video consultation and payment
 | What | Status | Where | Notes |
@@ -80,6 +112,6 @@ To add a page to the basic checks, add its path to `KEY_PAGES` in `tests/urls.js
 | GA4 appointment_booked fires once per booking | 🟡 | Only on the manual new-site run; the QA agent checks GA4 against the database daily |
 
 ## Not covered yet
-- Search and filters on listings, login, lab tests, medicines orders.
+- Search on listings, login, lab tests, medicines orders, hospitals, Health Hub.
 - Patient and doctor apps (would need Appium or Maestro).
 - API-level tests (slots, OTP, booking) — faster and more stable than browser tests.

@@ -10,6 +10,8 @@ class NewBookingPage {
     this.dayButtons = page.getByRole('button', { name: /\d+\s+slots?/i });
     this.timeButtons = page.getByRole('button', { name: /^\d{1,2}:\d{2}\s?(AM|PM)$/i });
     this.submit = page.locator('form button[type=submit]').filter({ hasText: /book appointment/i });
+    this.submitVideo = page.locator('form button[type=submit]').filter({ hasText: /book video consultation/i });
+    this.summary = page.locator('p').filter({ hasText: /·.*Rs\.?\s?[\d,]+/ }).first();
     this.otpInput = page.locator('input[autocomplete="one-time-code"]');
     this.verify = page.getByRole('button', { name: /verify and book/i });
   }
@@ -33,6 +35,16 @@ class NewBookingPage {
     return { text, fee };
   }
 
+  // The video option. Returns its fee.
+  async chooseVideo() {
+    const video = this.page.getByRole('radio', { name: /video consultation/i });
+    await video.click();
+    await expect(video, 'video consultation is selected').toHaveAttribute('aria-checked', 'true');
+    await expect(this.submitVideo, 'the button switches to "Book Video Consultation"').toBeVisible();
+    const fee = Number((((await video.innerText()).match(/Rs\.?\s?([\d,]+)/) || [])[1] || '').replace(/,/g, '')) || null;
+    return { fee };
+  }
+
   async chooseTomorrow() {
     const tomorrow = this.dayButtons.filter({ hasText: /^Tomorrow/i });
     await ((await tomorrow.count()) ? tomorrow.first() : this.dayButtons.nth(1)).click();
@@ -47,14 +59,15 @@ class NewBookingPage {
     return time;
   }
 
-  async fillDetails(phone10, patient) {
+  async fillDetails(phone10, patient, kind = 'clinic') {
     await setValue(this.page, 'input[type=tel]', phone10);
     await setValue(this.page, 'input[placeholder="Add Patient Name"]', patient);
-    await expect(this.submit, 'Book Appointment is enabled once phone and name are filled').toBeEnabled();
+    const button = kind === 'video' ? this.submitVideo : this.submit;
+    await expect(button, 'the Book button is enabled once phone and name are filled').toBeEnabled();
   }
 
-  async submitAndExpectOtp() {
-    await this.submit.click();
+  async submitAndExpectOtp(kind = 'clinic') {
+    await (kind === 'video' ? this.submitVideo : this.submit).click();
     await expect(this.otpInput, 'the OTP screen opens').toBeVisible({ timeout: 30_000 });
   }
 }
