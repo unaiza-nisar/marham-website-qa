@@ -88,11 +88,13 @@ async function skipIfBookingLimit(page, doctor) {
   test.skip(true, note);
 }
 
-// Safety net for order and booking forms (labs, medicines): any POST/PUT/PATCH/DELETE to a Marham
-// address is stopped before it leaves the browser, so no real order or booking can ever be made,
-// even if a click lands on a submit button by mistake. Analytics and Cloudflare's own calls pass.
-// Returns the list of stopped requests: if a form sent something when it should not have
-// (e.g. an empty form), the test can say so.
+// Safety net for order and booking forms (labs, medicines, listings): any POST/PUT/PATCH/DELETE to a
+// Marham address is stopped before it leaves the browser, so no real order or booking can ever be
+// made, even if a click lands on a submit button by mistake. Cloudflare's own calls pass.
+// Page-view and doctor-impression counters (QUIET) are stopped too, so test runs do not add to the
+// doctors' impression numbers, but they are not reported. Returns the list of other stopped
+// requests: each test checks it stays empty.
+const QUIET = /\/api\/(track-page|listing\/add-doctor-impressions)\b/;
 async function blockOrders(page) {
   const stopped = [];
   await page.route('**/*', (route) => {
@@ -101,7 +103,7 @@ async function blockOrders(page) {
     let host = '';
     try { host = new URL(url).hostname; } catch { /* ignore */ }
     if (req.method() !== 'GET' && /(^|\.)marham\.pk$/.test(host) && !/\/cdn-cgi\//.test(url)) {
-      stopped.push(`${req.method()} ${url.split('?')[0]}`);
+      if (!QUIET.test(url)) stopped.push(`${req.method()} ${url.split('?')[0]}`);
       return route.abort();
     }
     return route.continue();
