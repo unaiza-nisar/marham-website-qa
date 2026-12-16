@@ -3,11 +3,11 @@
 // from the QA_PHONE secret and is never printed, traced or shown on a screenshot.
 //
 // Daily (GitHub, nobody watching):
-//   1. Old site, in-clinic: books on the Unaiza Nisar test profile and checks the thank-you page.
+//   1. Old site, in-clinic: books on the Momina test profile and checks the thank-you page.
 //      (The old booking page does not ask for an OTP today; the test records whether it does.)
 //   2. New site, in-clinic: Ehsan Bhatti test profile, forced to the new site with the 50/50 cookie.
 //      Goes up to the OTP screen and stops (the OTP goes to WhatsApp; nobody can type it).
-//   3. Video consultation: Unaiza Nisar test profile, up to the card payment page (XPay).
+//   3. Video consultation (old site): Momina test profile, up to the card payment page (XPay).
 //      It never types card details and never pays.
 //   4. New site, video consultation: Ehsan Bhatti test profile. Stops just before "Book Video
 //      Consultation" (no WhatsApp code is sent on the daily run).
@@ -40,7 +40,11 @@ const MANUAL = process.env.MANUAL_OTP === '1';
 const PATIENT = 'QA TEST';
 const BASE_URL = process.env.BASE_URL || 'https://www.marham.pk';
 
-const OLD_PROFILE = '/doctors/lahore/psychiatrist/dr-unaiza-nisar-testing-account';
+// The old-site tests need a profile the old site serves. Until 15 Dec this was the Unaiza Nisar test
+// profile; it then moved to Pediatrics, which is new-site only, so the old booking page never opened
+// (the 15 Dec night run timed out). Momina's profile is old-site only (checked 16 Dec 2026).
+const OLD_PROFILE = '/doctors/lahore/psychiatrist/dr-momina-testing';
+const OLD_DOCTOR = 'Dr. Momina Testing';
 const NEW_PROFILE = '/doctors/lahore/dermatologist/prof-dr-ehsan-bhatti-testing-account';
 const NEW_PROFILE_COOKIE = 'ab_ehsan-test'; // this profile's 50/50 split cookie
 
@@ -51,11 +55,38 @@ const recordEvents = (info, events) => info.annotations.push({
   description: [...new Set(events.map((e) => e.name))].join(', ') || 'none captured',
 });
 
-test('old site: in-clinic booking completes on the Unaiza Nisar test profile', async ({ page }, info) => {
+// If a test profile moves to the new site (as Unaiza Nisar's did on 15 Dec), the old-site tests
+// would time out looking for the old form. Say so plainly instead.
+async function expectOldSite(page) {
+  const isNew = await page.evaluate(() => !!document.querySelector('script[src*="/_next/"]') || !!window.__next_f);
+  expect(isNew, `${OLD_PROFILE} is now served by the new site: pick another old-site test profile for OLD_PROFILE`).toBe(false);
+}
+
+// GA4 events the new booking box sends on the OTP step (since the new site went live, 20 Oct 2026):
+// the OTP screen opened, and the OTP was sent. The portal's OTP funnel counts these, so a missing
+// event is a tracking bug even when the booking itself works. GA4 sends events in small batches,
+// so wait up to 15 s for them. Beacons are captured locally and never reach Marham's GA4.
+const OTP_EVENTS = ['opened_booking_otp_screen', 'booking_otp_sent'];
+async function checkOtpEvents(page, info, events) {
+  for (const name of OTP_EVENTS) {
+    await expect.poll(() => events.some((e) => e.name === name), { message: `GA4 event "${name}" is sent`, timeout: 15_000 })
+      .toBe(true).catch(() => {});
+  }
+  const seen = new Set(events.map((e) => e.name));
+  const missing = OTP_EVENTS.filter((n) => !seen.has(n));
+  info.annotations.push({ type: 'otp_ga4_events', description: OTP_EVENTS.map((n) => `${n}: ${seen.has(n) ? 'sent' : 'MISSING'}`).join(', ') });
+  if (missing.length) {
+    await markBug(page, info, null, `GA4 event(s) not sent on the OTP screen: ${missing.join(', ')}`);
+  }
+  expect.soft(missing, 'GA4 OTP events are sent (opened_booking_otp_screen, booking_otp_sent)').toEqual([]);
+}
+
+test('old site: in-clinic booking completes on the Momina test profile', async ({ page }, info) => {
   const events = await captureAndSilenceBeacons(page);
   const booking = new OldBookingPage(page);
   const res = await page.goto(OLD_PROFILE, { waitUntil: 'domcontentloaded' });
   await skipIfBlocked(page, res);
+  await expectOldSite(page);
   await booking.openFromProfile('clinic');
   await skipIfBlocked(page, null);
 
@@ -75,13 +106,13 @@ test('old site: in-clinic booking completes on the Unaiza Nisar test profile', a
   info.annotations.push({ type: 'slot', description: `${slot.day} ${slot.time}` }, { type: 'fee', description: String(fee) });
 
   const { otpAsked } = await booking.submitAndWait(THANKS);
-  if (!otpAsked && !THANKS.test(page.url())) await skipIfBookingLimit(page, 'Dr. Unaiza Nisar (Testing Account)');
+  if (!otpAsked && !THANKS.test(page.url())) await skipIfBookingLimit(page, OLD_DOCTOR);
   info.annotations.push({ type: 'otp_asked', description: otpAsked ? 'yes' : 'no (booked without an OTP)' });
   if (otpAsked) {
     test.skip(!MANUAL, 'The old booking page now asks for an OTP; the daily run stops here (run MANUAL_OTP=1 to finish)');
     console.log('\n>>> Type the OTP from WhatsApp in the browser window (old site). Waiting up to 3 minutes...\n');
     await page.waitForURL(THANKS, { timeout: 180_000 }).catch(async (e) => {
-      await skipIfBookingLimit(page, 'Dr. Unaiza Nisar (Testing Account)');
+      await skipIfBookingLimit(page, OLD_DOCTOR);
       throw e;
     });
   }
@@ -118,6 +149,7 @@ test('new site: in-clinic booking reaches the OTP step (manual run: completes) o
   await expect.soft(page.getByText(/new code in \d+\s?s/i), 'resend timer is shown').toBeVisible();
   await expect.soft(booking.verify, 'Verify is disabled until a code is typed').toBeDisabled();
   info.annotations.push({ type: 'otp_screen', description: 'shown' });
+  await checkOtpEvents(page, info, events);
 
   if (!MANUAL) {
     info.annotations.push({ type: 'stopped_at', description: 'OTP screen (daily run; no booking created)' });
@@ -140,6 +172,7 @@ test('video consultation: booking reaches the card payment page with the right a
   const booking = new OldBookingPage(page);
   const res = await page.goto(OLD_PROFILE, { waitUntil: 'domcontentloaded' });
   await skipIfBlocked(page, res);
+  await expectOldSite(page);
   await booking.openFromProfile('video');
   await skipIfBlocked(page, null);
   await expect(booking.submit).toHaveValue(/book video consultation/i);
@@ -153,14 +186,14 @@ test('video consultation: booking reaches the card payment page with the right a
   // Step 1: choose how to pay.
   const payment = new PaymentPage(page);
   const methods = await payment.methods().catch(async (e) => {
-    await skipIfBookingLimit(page, 'Dr. Unaiza Nisar (Testing Account), video');
+    await skipIfBookingLimit(page, `${OLD_DOCTOR}, video`);
     throw e;
   });
   info.annotations.push({ type: 'payment_methods', description: methods.join(', ') });
   for (const m of ['checkout-gateway', 'bank_transfer', 'easy_paisa', 'jazz_cash']) {
     expect.soft(methods, `payment option ${m} is offered`).toContain(m);
   }
-  await payment.checkSummary({ doctor: /Unaiza Nisar/i, fee });
+  await payment.checkSummary({ doctor: /Momina/i, fee });
 
   // Step 2: card payment page (XPay). Checked, never filled in.
   const requestId = await payment.openCard({ fee });

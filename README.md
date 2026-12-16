@@ -22,7 +22,10 @@ What's automated and what isn't: [docs/COVERAGE.md](docs/COVERAGE.md).
 | booking-full | real test bookings: old site, new site up to OTP, video up to payment |
 | booking | Book button and fee on the 3 test profiles (no submit) |
 | home | home page: search, tiles, city, menu, helpline, cookie banner (phone and desktop) |
-| links | every marham.pk link on the home page works |
+| links | every marham.pk link works on home, a Peds listing, a 50/50 profile, /labs, /medicines, /surgeries and a hospital page |
+| badges | "Instant booking" and "Request · confirms in 0-60 min" badges on new-site listing cards (phone and desktop) |
+| surgeries | /surgeries and one surgery page: one H1, no sideways scroll on a phone, a visible way to book or ask (never sent) |
+| a11y | accessibility (axe-core) on home, a Peds listing, a test profile, /labs, /medicines: fails on serious or critical problems |
 | smoke, seo, onpage, speed, tracking, screens | one group |
 
 Only the daily kind of run (all tests on the live site) updates the public report and the results the QA agent reads. Other runs never overwrite them.
@@ -78,12 +81,12 @@ QA_PHONE=03xxxxxxxxx MANUAL_OTP=1 npx playwright test --project=booking-full --h
 - **tracking**: the GA4 page_view beacon fires once with `site_version=next` on new pages. All beacons are answered locally, so test visits never reach Marham's analytics or ad accounts.
 - **screens**: first-screen screenshots of 14 pages on phone and desktop.
 - **home** (phone and desktop): heading and service tiles; cookie banner (shown, closes, remembered; on a phone it must not cover the bottom bar); search "dermatologist" → suggestion → listing; a search with no match shows a message; In-clinic Visit and Video Consultation → specialty → listing; city picker; menu; Helpline number (phone); app store links. It never submits anything.
-- **links**: every www.marham.pk link on the home page answers without an error, and points straight at its final address (no redirect).
+- **links**: every www.marham.pk link on 7 pages (home, a Peds listing, a 50/50 profile, /labs, /medicines, /surgeries, a hospital) answers without an error, and points straight at its final address (no redirect).
 - **booking**: on the 3 test profiles, at phone size: the Book button is on the first screen (the sticky bar counts), and the fee on the booking step matches the profile. It does not submit.
 - **booking-full** (real test bookings, patient "QA TEST", 3 test profiles only):
-  1. Old site, in-clinic (Unaiza Nisar test profile): Book Appointment → clinic → day/time → phone and name → booked → thank-you page (name, fee, "Pay at clinic", noindex). Records whether an OTP was asked, and flags the form opening on video.
-  2. New site, in-clinic (Ehsan Bhatti test profile, forced to the new site with the `ab_ehsan-test=new` cookie): same steps up to the OTP screen. The daily run stops there; a manual run finishes it.
-  3. Video consultation (Unaiza Nisar test profile): booking → payment options (card, bank transfer, Easypaisa, JazzCash) → card page (XPay form loads, right amount). It never types card details and never pays.
+  1. Old site, in-clinic (Momina test profile; Unaiza Nisar's moved to the new site on 15 Dec): Book Appointment → clinic → day/time → phone and name → booked → thank-you page (name, fee, "Pay at clinic", noindex). Records whether an OTP was asked, and flags the form opening on video.
+  2. New site, in-clinic (Ehsan Bhatti test profile, forced to the new site with the `ab_ehsan-test=new` cookie): same steps up to the OTP screen, and checks GA4 sends `opened_booking_otp_screen` and `booking_otp_sent`. The daily run stops there; a manual run finishes it.
+  3. Video consultation, old site (Momina test profile): booking → payment options (card, bank transfer, Easypaisa, JazzCash) → card page (XPay form loads, right amount). It never types card details and never pays.
   Booking IDs are listed as `test_booking`, and the GA4 events each flow sent as `ga4_events`. The tests don't cancel bookings.
 
 ## What a failure shows

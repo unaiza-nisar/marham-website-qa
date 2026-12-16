@@ -31,9 +31,9 @@ module.exports = defineConfig({
     extraHTTPHeaders: { 'X-Marham-QA': '1', ...(process.env.QA_CF_TOKEN ? { 'X-QA-Token': process.env.QA_CF_TOKEN } : {}) },
   },
   projects: [
-    { name: 'api', testMatch: /(smoke|seo|onpage|links|split|sections)\.spec\.js/ },
-    { name: 'mobile', testMatch: /(booking|tracking|screens|speed|home|listing|profiles|labs|medicines)\.spec\.js/, use: { ...devices['Pixel 7'] } },
-    { name: 'desktop', testMatch: /(tracking|screens|home|listing|labs|medicines)\.spec\.js/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'api', testMatch: /(smoke|seo|onpage|links|split|sections|basics)\.spec\.js/ },
+    { name: 'mobile', testMatch: /(booking|tracking|screens|speed|home|listing|old-listing|profiles|labs|medicines|a11y|badges|surgeries)\.spec\.js/, use: { ...devices['Pixel 7'] } },
+    { name: 'desktop', testMatch: /(tracking|screens|home|listing|old-listing|labs|medicines|a11y|badges|surgeries)\.spec\.js/, use: { ...devices['Desktop Chrome'] } },
     // Real bookings: never retried (a retry would book twice), and no trace or video, because the
     // public report must never show the test phone number.
     { name: 'booking-full', testMatch: /booking-full\.spec\.js/, retries: 0,

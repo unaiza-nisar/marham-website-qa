@@ -1,19 +1,30 @@
 # What is automated (coverage map)
 
-Updated 13 Dec 2026. ✅ automated daily · 🟡 partly or manual · ❌ not automated yet.
+Updated 16 Dec 2026. ✅ automated daily · 🟡 partly or manual · ❌ not automated yet.
 When you add or change a test, update this list so anyone can answer "is X covered?" in one look.
 
 ## By page: what runs on each one
 | Page | Loads + SEO tags + size | Screens | Speed (phone) | GA4 | Patient actions | Broken links |
 |---|---|---|---|---|---|---|
 | Home `/` | ✅ smoke, onpage | ✅ | ✅ | ✅ page_view | ✅ home.spec.js (below) | ✅ links.spec.js |
-| Specialty listings (Peds, Gastro, Uro, Derm, Gyne; city + nationwide) | ✅ | ✅ | ✅ (5) | ✅ (Peds) | ✅ listing.spec.js (new-site listings, below) | ❌ |
-| 19 doctor profiles under 50/50 | ✅ smoke | ❌ | ❌ | ✅ (1 profile) | ✅ profiles.spec.js, both versions (below) | ❌ |
-| 3 test profiles | ✅ | ✅ (1) | ❌ | ❌ | ✅ booking, booking-full | ❌ |
-| /labs, /medicines, /surgeries | ✅ | ✅ | ✅ (/medicines) | ✅ (/labs) | ✅ labs.spec.js, medicines.spec.js (below); /surgeries ❌ | ❌ |
+| Specialty listings (Peds, Gastro, Uro, Derm, Gyne; city + nationwide) | ✅ | ✅ | ✅ (5) | ✅ (Peds) | ✅ listing.spec.js (new site), old-listing.spec.js (Gyne, Derm), badges.spec.js (booking badges) | ✅ Lahore Peds (links.spec.js), footer (basics.spec.js) |
+| 19 doctor profiles under 50/50 | ✅ smoke | ❌ | ❌ | ✅ (1 profile) | ✅ profiles.spec.js, both versions (below) | ✅ 1 profile (links.spec.js) |
+| 3 test profiles | ✅ | ✅ (1) | ❌ | ✅ OTP events (booking-full) | ✅ booking, booking-full | ❌ |
+| /labs, /medicines, /surgeries | ✅ | ✅ | ✅ (/medicines) | ✅ (/labs) | ✅ labs.spec.js, medicines.spec.js, surgeries.spec.js (below) | ✅ links.spec.js |
 | 4-specialty 50/50 listing split (pulmo, neuro physician, ENT, neurosurgeon × LHR, KHI, ISB, RWP) | ✅ split.spec.js | ❌ | ❌ | ❌ | ✅ each group gets its own site, Googlebot version | ❌ |
-| Hospitals (city + a hospital), Health Hub (home + a post), Forum (home + threads), a lab, a medicine | ✅ sections.spec.js | ❌ | ❌ | ❌ | ✅ section rules (below) | ❌ |
+| Hospitals (city + a hospital), Health Hub (home + a post), Forum (home + threads), a lab, a medicine | ✅ sections.spec.js | ❌ | ❌ | ❌ | ✅ section rules (below) | ✅ a hospital (links.spec.js) |
+| Footer, info and legal pages (/termsofuse-privacy, /about, /contact, /doctors, /doctors/cities, /doctors/all), 404 pages | ✅ basics.spec.js | ❌ | ❌ | ❌ | ✅ (below) | ✅ footer |
+| Accessibility: home, Lahore Peds listing, a test profile, /labs, /medicines | | | | | ✅ a11y.spec.js (below) | |
 | Login | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+
+Broken links (links.spec.js, HTTP) run on: home, /doctors/lahore/pediatrician, the first 50/50 profile in
+`AB_PROFILES`, /labs, /medicines, /surgeries and the first hospital linked from /hospitals/lahore. A link
+seen on an earlier page (header, footer) is checked once and reused. Up to 150 links on home, 100 elsewhere.
+On 16 Dec (two runs, same result): /labs, /medicines, /surgeries clean. **Broken:** "Read Answer by Dr. Umer
+Mushtaq" on his old-site profile goes to /forum/dermatologist/acne-15 (404). **Redirects** (soft): home and the
+profile link /labs/<city>/<lab> (308 to /labs/<lab>) and /medicine (301 to /medicines/delivery); the Peds listing
+links a video-only doctor's /online-consultation/… page that 308s to /doctors/…; forum answer links on the profile
+308 to /forum/dermatologist; the hospital page links /<hospital>/general-physician, which 308s back to itself.
 
 To add a page to the basic checks, add its path to `KEY_PAGES` in `tests/urls.js`; for broken links, to `PAGES` in `tests/links.spec.js`.
 
@@ -52,9 +63,10 @@ Main page: /doctors/lahore/pediatrician. Read-only: never books.
 | Gender: Female doctors (list changes) | ✅ | Cards don't show gender, so only the change is checked |
 | Book Appointment → booking page on that clinic, same fee, noindex | ✅ | /<doctor>/callcenter#hospital-ID |
 | Book Video Call → booking page on video, same fee | ✅ | |
-| Gastro Karachi, Urology Islamabad, Peds Pakistan: cards load, Book opens the booking page | ✅ | |
+| Gastro Karachi, Urology Islamabad, Peds Pakistan: cards load, Book opens the booking page | ✅ | Since 16 Dec an old-site booking page is accepted too (Islamabad urologists still book on the old site) |
+| Cards below the screen are read from the HTML | ✅ | Since mid-Dec the site uses content-visibility:auto, so off-screen cards have no innerText; the tests read textContent (fixed 16 Dec: 6 tests had been failing on blank cards) |
 | Phone: first Book button on the first screen | 🟡 recorded | ~824 px on an 812 px screen (just below) |
-| Search box: a doctor's name (from page 3) is suggested and opens the profile | ✅ | Added 13 Dec. Common names list other specialties first; the test picks the right one |
+| Search box: a doctor's name (from page 3) is suggested and opens the profile | ✅ | Added 13 Dec. Common names list other specialties first; the test picks the right one. **Fails since 16 Dec (to confirm):** the suggestion opens the doctor's /online-consultation/… page, not the /doctors/… profile the card links to |
 | Search box: no match tells the patient | ✅ (fails today) | **Bug:** nonsense search shows nothing, no "no results" message (phone and desktop), same as the home page |
 | Doctors Near Me (needs location permission) | ❌ | |
 
@@ -115,17 +127,78 @@ Never places an order: same request block; the order form is only submitted empt
 | Order form: empty Submit shows an error for each required field and sends nothing | ✅ | |
 | Delivery city list has only cities Marham delivers to | ✅ (fails today) | **Bug:** list includes Istanbul, Izmir, Kayseri, Konya and Riyadh |
 
+## Old-site listings: Gynecology and Dermatology (old-listing.spec.js, phone and desktop) — added 13 Dec 2026
+Read-only. Every POST is stopped in the browser; page-view and doctor-impression counters are stopped
+too (quietly), so test runs don't add to doctors' impression numbers. If a listing moves to the new
+site, its tests are skipped with a note (listing.spec.js covers it).
+
+| What | Status | Notes |
+|---|---|---|
+| Lahore Gyne: cards show name, fee, Book Appointment or Video Call; no doctor twice | ✅ | Video-only doctors from other cities (no Book button) are recorded |
+| "Fee Upto 500" chip: every doctor has a fee of Rs. 500 or less | ✅ | |
+| Fee range "Below Rs. 1,000" and gender filter change the list | ✅ | Recorded: how many shown doctors charge exactly Rs. 1,000 (label says "Below") |
+| Load More opens ?page=2 with more doctors, none twice; canonical points to the main listing | ✅ | |
+| Book Appointment opens the booking page; Video Call opens the video request page | ✅ | Nothing is booked or sent |
+| Every Book Appointment link opens the booking page directly (Lahore Gyne, Lahore Derm) | ✅ (fails today) | **Bug (Lahore Derm):** 5 of 12 Book links go through a redirect (/online-consultation/… → /doctors/…/callcenter); 2 of them land on the doctor's online profile, not a booking page. Lahore Gyne: all direct |
+| Lahore Derm, Karachi Gyne, Karachi Derm, nationwide Gyne work end to end | ✅ | |
+
+## Site basics (basics.spec.js, HTTP) — added 13 Dec 2026
+| What | Status | Notes |
+|---|---|---|
+| Footer: every marham.pk link (16 across 3 page types) opens directly | ✅ | |
+| Info and legal pages: 200, title, one H1, indexable, canonical; titles not shared | ✅ (fails today) | **Bug:** /doctors, /doctors/cities and /doctors/all share one title |
+| A missing page (6 sections) answers 404, says "not found", noindex | ✅ | |
+| A missing doctor under a specialty answers 404 or redirects to the listing | ✅ (fails today) | **Bug:** server error (500, empty page) for a missing doctor under Lahore and Karachi Pediatrician and Lahore Urologist; Lahore Gastro, Karachi Uro, Gyne and Derm redirect to the listing correctly |
+
+## Accessibility (a11y.spec.js, phone and desktop) — added 13 Dec, changed 16 Dec 2026
+axe-core 4.14.1 (@axe-core/playwright), WCAG 2.2 AA rules; finds about a third of accessibility
+problems (a person still checks keyboard and screen-reader use). Since 16 Dec **any serious or
+critical problem fails the test** (before, only new ones did). Each run lists problems by rule
+(`serious_by_rule`, `minor_by_rule`), marks rules seen on 13 Dec as "known since 13 Dec", and
+attaches the full axe output.
+
+| Page | Phone, 16 Dec | Desktop, 16 Dec |
+|---|---|---|
+| Home | ❌ fails: colour contrast (bottom bar labels, 2), a control inside a control (#user-profile-name), symptom rows not reachable by keyboard (2), "Forum" tap target 21 px high | ❌ fails: same, without the contrast problem |
+| Lahore Peds listing | ❌ fails: "interests" chip rows on doctor cards not reachable by keyboard (7), city links 16 px high (2) | ✅ |
+| Test profile (Unaiza Nisar, new site) | ✅ | ✅ |
+| /labs | ✅ | ✅ |
+| /medicines | ✅ | ✅ |
+
+## Booking badges on listing cards (badges.spec.js, phone and desktop) — added 16 Dec 2026
+"Instant booking" (website code 9 Dec) and "Request · confirms in 0-60 min" (14 Dec). Read-only.
+Rule seen on 16 Dec: on Gastroenterology listings (Lahore, Karachi, nationwide) every location row
+(each clinic and video) shows exactly one of the two; most say "Instant booking". Pediatrics and
+Urology do not have them yet (they show the older "Fast Confirm"); recorded, not judged.
+
+| What | Status | Notes (16 Dec) |
+|---|---|---|
+| Gastro listings: every location shows one new badge, exact text, never two at once | ✅ | Lahore: 38 Instant booking, 1 confirms in 0-60 min; Karachi and nationwide: 35 and 2 |
+| Badged cards have a visible Book button; their Book links answer 200 | ✅ | 12 links checked |
+| Tapping Book on a badged card opens the booking page with the same badges | ✅ | Nothing is sent (all POSTs stopped) |
+| Peds and Uro listings: badges recorded; any badge text must be a known one | ✅ | Lahore Peds: 24 Fast Confirm, 3 none; Lahore Uro: 37 Fast Confirm, 1 none |
+
+## Surgeries (surgeries.spec.js, phone and desktop) — added 16 Dec 2026
+Read-only; the question form is checked, never filled in or sent.
+
+| What | Status | Notes (16 Dec) |
+|---|---|---|
+| /surgeries loads, one H1 about surgeries, links to surgery pages | ✅ | 9 surgery links |
+| A surgery page (first in the list) loads with one visible H1 | ✅ | /surgeries/hijama |
+| A visible way to book or ask: "Book a Free Call" form (contact number, name, city) or a video consultation link | ✅ | Both shown |
+| No sideways scroll on a phone at 360, 375 and 412 px (UX-001) | ✅ | Not seen on 16 Dec on either page |
+
 ## Booking (in-clinic)
 | What | Status | Where | Notes |
 |---|---|---|---|
 | Book button visible on the first screen (phone) | ✅ | booking.spec.js, speed.spec.js | Sticky bar counts |
 | Fee on the booking step matches the profile | ✅ | booking.spec.js | |
 | "Pay at clinic" shown | ✅ | booking.spec.js (booking step), booking-full.spec.js (thank-you page) | Booking step: missing (BK-004); thank-you page: shown |
-| Old site: full booking to thank-you page | ✅ | booking-full.spec.js | Real booking on the Unaiza Nisar test profile |
+| Old site: full booking to thank-you page | ✅ | booking-full.spec.js | Real booking on the Momina test profile since 16 Dec (Unaiza Nisar's moved to Pediatrics, new site only, on 15 Dec). The test now fails clearly if the profile is no longer on the old site |
 | Old site: "Book Appointment" opens on a clinic option | ✅ | booking-full.spec.js | Opened on video on 30 Nov |
 | Old site: OTP asked | ✅ (recorded) | booking-full.spec.js | Not asked today (code skips it) |
 | New site: clinic → day → time → details → OTP screen | ✅ | booking-full.spec.js | Ehsan Bhatti test profile, new version forced by cookie. Clinics are a radio list since Dec; the new site also starts on video |
-| New site: OTP verify → booked | 🟡 manual | booking-full.spec.js with MANUAL_OTP=1 | Passed 4 Dec (booking 1007021379). Needs a person; automatic once developers give a test OTP on staging |
+| New site: OTP verify → booked | 🟡 manual | booking-full.spec.js with MANUAL_OTP=1 | Passed 4 Dec. Needs a person; automatic once developers give a test OTP on staging |
 | 2-open-appointments rule | ✅ (skips) | booking-full.spec.js | QA TEST can't have more than 2 "In Process" appointments with one doctor: the test is skipped with a `booking_limit` note; change the old ones' status in the admin panel. Not yet seen in a run |
 | Wrong OTP shows an error | ❌ | | Needs a test OTP |
 | Booking appears in My appointments | ❌ | | |
@@ -139,7 +212,7 @@ Never places an order: same request block; the order form is only submitted empt
 | Amount and doctor on the payment pages | ✅ | booking-full.spec.js | |
 | Card page: XPay form loads | ✅ | booking-full.spec.js | Never typed in |
 | Paying (card, wallet, bank) | ❌ | | Needs XPay / wallet sandbox on a test environment |
-| New-site video booking | ❌ | | Next to add |
+| New-site video booking | ✅ (daily: up to the Book button) · 🟡 manual (after the OTP) | booking-full.spec.js | Ehsan Bhatti test profile, new version forced by cookie |
 
 ## Pages, SEO and speed
 | What | Status | Where |
@@ -151,19 +224,22 @@ Never places an order: same request block; the order form is only submitted empt
 | Real-user Core Web Vitals | ✅ (by the QA agent) | Chrome UX Report, not this repo |
 | Screenshots on phone and desktop | ✅ | screens.spec.js |
 | Visual comparison with a saved "before" | ❌ | Needs a baseline |
-| Accessibility (axe) | ❌ | |
+| Accessibility (axe) | ✅ | a11y.spec.js |
 
 ## Tracking
 | What | Status | Where |
 |---|---|---|
 | GA4 page_view with site_version | ✅ | tracking.spec.js |
 | GA4 events during booking | ✅ (recorded) | booking-full.spec.js (`ga4_events`) |
+| GA4 opened_booking_otp_screen and booking_otp_sent on the new-site OTP screen | ✅ (booking-full, from 16 Dec) | booking-full.spec.js (`otp_ga4_events`); a missing event is a tracking bug with a red-framed screenshot |
 | GA4 appointment_booked fires once per booking | 🟡 | Only on the manual new-site run; the QA agent checks GA4 against the database daily |
 
 ## Test machine blocked by Cloudflare
 On the 12 Dec daily run, 32 checks were "not run" because Cloudflare showed its security page to GitHub's machine. Since 13 Dec a security page that appears mid-check is also reported as "not run", not as a bug. Fix (needs a developer): a Cloudflare rule that lets requests with the header `X-QA-Token: <secret>` through, and the same secret saved in GitHub as `QA_CF_TOKEN` (Settings → Secrets → Actions). The tests already send it when the secret exists.
 
 ## Not covered yet
+- Online consultation, diseases and services pages; hospital filters and booking from a hospital page.
+- Badges on the booking page itself beyond the first badged doctor; what "Instant booking" means after booking (confirmation time).
 - Login; the last step of a lab or medicine order (would place a real order; the tests stop before it); hospital booking.
 - Patient and doctor apps (would need Appium or Maestro).
 - API-level tests (slots, OTP, booking) — faster and more stable than browser tests.

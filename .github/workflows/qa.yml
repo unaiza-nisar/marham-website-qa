@@ -19,8 +19,13 @@ on:
           - booking-full      # real test bookings: old site, new site up to OTP, video up to payment
           - booking           # Book button and fee on the test profiles, no submit
           - home              # home page: search, tiles, city, menu, helpline, cookie banner
-          - links             # broken links on the home page
+          - links             # broken links: home, a listing, a 50/50 profile, labs, medicines, surgeries, a hospital
           - listing           # new-site doctor listings: filters, Load More, search, Book (read-only)
+          - old-listing       # old-site listings (Gyne, Derm): cards, filters, Load More, Book (read-only)
+          - badges            # "Instant booking" / "confirms in 0-60 min" badges on new-site listing cards
+          - surgeries         # /surgeries and one surgery page: H1, sideways scroll on phone, ask/book form (never sent)
+          - a11y              # accessibility (axe-core, WCAG 2.2 AA) on 5 key pages
+          - basics            # footer links, info and legal pages, 404 pages (HTTP)
           - profiles          # the 19 profiles in the 50/50 test, both versions (read-only)
           - split             # the 4-specialty 50/50 listing split: each group gets its own site (T1)
           - sections          # hospitals, Health Hub, forum, labs, medicines: page rules over HTTP (read-only)

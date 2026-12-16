@@ -80,29 +80,72 @@ class ListingPage {
   }
 
   // Everything the tests need from the cards on screen, read in one go.
+  // Since mid-Dec 2026 cards below the screen use CSS content-visibility:auto, so the browser has
+  // not laid them out and their innerText is empty (the 16 Dec run read 8 of 12 cards as blank).
+  // So text is read from the HTML (textContent, one space between pieces), not from innerText.
   async readCards() {
     return this.cards.evaluateAll((cards) => cards.map((c) => {
-      const nameEl = c.querySelector('[class*="__name"]');
+      const text = (el) => {
+        if (!el) return '';
+        const parts = [];
+        const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) parts.push(n.nodeValue);
+        return parts.join(' ').replace(/\s+/g, ' ').trim();
+      };
+      // The doctor's name (h3 …__name; not the …__nameRow around it, which also holds badges).
+      const nameEl = c.querySelector('[class*="__name"]:not([class*="nameRow"])') || c.querySelector('[class*="__name"]');
       // The name links to the profile: /doctors/... for clinic doctors, /online-consultation/...
       // for video-only doctors.
       const nameLink = (nameEl && (nameEl.closest('a') || nameEl.querySelector('a')))
         || [...c.querySelectorAll('a[href]')].find((a) => !/callcenter|#/.test(a.getAttribute('href')));
       const locations = [...c.querySelectorAll('a[href*="/callcenter#"]')]
-        .filter((a) => !/^\s*book/i.test(a.innerText))
-        .map((a) => ({ text: a.innerText.replace(/\s+/g, ' ').trim(), href: a.getAttribute('href') }));
-      const book = [...c.querySelectorAll('a')].filter((a) => /^\s*book/i.test(a.innerText))
-        .map((a) => ({ text: a.innerText.trim(), href: a.getAttribute('href') }));
-      const exp = (c.innerText.match(/Experience\s*\n?\s*(\d+)\s*Yrs?/i) || [])[1];
+        .filter((a) => !/^\s*book/i.test(text(a)))
+        .map((a) => ({ text: text(a), href: a.getAttribute('href') }));
+      const book = [...c.querySelectorAll('a')].filter((a) => /^\s*book/i.test(text(a)))
+        .map((a) => ({ text: text(a), href: a.getAttribute('href') }));
+      const all = text(c);
+      const exp = (all.match(/Experience\s*(\d+)\s*Yrs?/i) || [])[1];
       return {
-        name: (nameEl ? nameEl.innerText : '').split('\n')[0].trim(),
+        name: text(nameEl),
         profile: nameLink ? nameLink.getAttribute('href') : null,
         locations,
         book,
         experience: exp ? Number(exp) : null,
-        availableToday: /Available Today/i.test(c.innerText),
+        availableToday: /Available Today/i.test(all),
       };
     }));
   }
 }
 
-module.exports = { ListingPage, CARD, toFee };
+// Booking badges on a card's locations (mapped 16 Dec 2026). Each badge is in the HTML twice: a
+// phone copy and a desktop copy; CSS shows one of them. So read only the visible ones.
+//  - "Instant booking"                  class badges-module__…__instantBooking (added 9 Dec)
+//  - "Request · confirms in 0-60 min"   class badges-module__…__requestConfirm (added 14 Dec)
+//  - "Fast Confirm"                     class badges-module__…__fastConfirm (older badge)
+const BADGE = '[class*="badges-module__"][class*="__instantBooking"], [class*="badges-module__"][class*="__requestConfirm"], [class*="badges-module__"][class*="__fastConfirm"]';
+const LOCATION = 'a[href*="/callcenter"]';
+
+// For every card: the visible badge on each location row, and the card's Book links.
+async function readBadges(page) {
+  return page.locator(CARD).evaluateAll((cards, [BADGE, LOCATION]) => {
+    const shown = (e) => {
+      const s = getComputedStyle(e);
+      return s.display !== 'none' && s.visibility !== 'hidden' && e.getBoundingClientRect().width > 0;
+    };
+    const clean = (s) => String(s || '').replace(/\s+/g, ' ').replace(/·\s*/g, '· ').trim();
+    return cards.map((c, index) => {
+      const links = [...c.querySelectorAll(LOCATION)];
+      const rows = links.filter((a) => !/^\s*book/i.test(a.textContent)).map((a) => ({
+        place: clean((a.querySelector('[class*="locationTitle"]') || a).textContent).slice(0, 60),
+        video: /video consultation/i.test(a.textContent),
+        badges: [...a.querySelectorAll(BADGE)].filter(shown).map((b) => clean(b.textContent)),
+      }));
+      const book = links.filter((a) => /^\s*book/i.test(a.textContent))
+        .map((a) => ({ text: clean(a.textContent), href: a.getAttribute('href'), visible: shown(a) }));
+      const nameEl = c.querySelector('[class*="__name"]:not([class*="nameRow"])') || {};
+      return { index, name: clean(nameEl.textContent).slice(0, 60), rows, book };
+    });
+  }, [BADGE, LOCATION]);
+}
+
+module.exports = { ListingPage, CARD, BADGE, toFee, readBadges };

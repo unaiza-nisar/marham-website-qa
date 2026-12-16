@@ -39,9 +39,14 @@ const AB_PROFILES = [
 ];
 
 // Only these profiles may be used for booking-flow tests. Never a real doctor.
+// Where they live (checked on the live site, 16 Dec 2026):
+//  - Ehsan Bhatti: Dermatology, in the 50/50 test (cookie ab_ehsan-test=new|legacy; old site by default).
+//  - Unaiza Nisar: moved to Pediatrics on 15 Dec (the old psychiatrist address redirects here with 301).
+//    Pediatrics is fully on the new site, so this profile and its booking page are new-site only.
+//  - Momina: Psychiatry, old site only.
 const TEST_PROFILES = [
   '/doctors/lahore/dermatologist/prof-dr-ehsan-bhatti-testing-account',
-  '/doctors/lahore/psychiatrist/dr-unaiza-nisar-testing-account',
+  '/doctors/lahore/pediatrician/dr-unaiza-nisar-testing-account',
   '/doctors/lahore/psychiatrist/dr-momina-testing',
 ];
 

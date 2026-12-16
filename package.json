@@ -21,11 +21,17 @@
     "test:sections": "playwright test tests/sections.spec.js",
     "test:labs": "playwright test tests/labs.spec.js",
     "test:medicines": "playwright test tests/medicines.spec.js",
+    "test:old-listing": "playwright test tests/old-listing.spec.js",
+    "test:basics": "playwright test tests/basics.spec.js",
+    "test:a11y": "playwright test tests/a11y.spec.js",
+    "test:badges": "playwright test tests/badges.spec.js",
+    "test:surgeries": "playwright test tests/surgeries.spec.js",
     "test:after-deploy": "playwright test tests/smoke.spec.js tests/home.spec.js tests/booking.spec.js tests/tracking.spec.js",
     "report": "playwright show-report results/html",
     "summarize": "node scripts/summarize.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1"
+    "@playwright/test": "1.65.1",
+    "@axe-core/playwright": "4.14.1"
   }
 }

@@ -137,7 +137,7 @@ test('listing: the fees on the cards match the doctors’ booking pages', async 
     await page.goto(bookingPath, { waitUntil: 'domcontentloaded' });
     await page.getByRole('radio').first().waitFor({ timeout: 20_000 }).catch(() => {});
     const onBooking = await page.getByRole('radio').evaluateAll((els) => Object.fromEntries(
-      els.map((e) => [e.id, (e.innerText.match(/Rs\.?\s?([\d,]+)/) || [])[1]])));
+      els.map((e) => [e.id, (e.textContent.match(/Rs\.?\s?([\d,]+)/) || [])[1]])));
     for (const l of withFee) {
       const id = l.href.split('#')[1];
       const bookingFee = onBooking[id] ? Number(onBooking[id].replace(/,/g, '')) : null;
@@ -264,6 +264,16 @@ for (const path of OTHERS) {
     const target = (first.book[0] || first.locations[0]).href;
     await listing.cards.filter({ hasText: first.name }).first().locator(`a[href="${target}"]`).first().click();
     await page.waitForURL(/\/callcenter#/, { timeout: 30_000 });
-    await expect(page.getByRole('radio', { checked: true }), 'an option is selected on the booking page').toHaveCount(1);
+    // Some doctors on a new-site listing still have an old-site booking page (16 Dec: Islamabad
+    // urologists). The old page has no radio buttons; its booking button is #book_now.
+    const oldPage = page.locator('#book_now');
+    const newPage = page.getByRole('radio', { checked: true });
+    await expect(oldPage.or(newPage).first(), 'the booking page shows a booking form').toBeVisible({ timeout: 20_000 });
+    if (await oldPage.count()) {
+      test.info().annotations.push({ type: 'booking_page', description: 'old site' });
+      await expect(oldPage, 'the old booking page has its Book button').toBeVisible();
+    } else {
+      await expect(newPage, 'an option is selected on the booking page').toHaveCount(1);
+    }
   });
 }
