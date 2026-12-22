@@ -22,9 +22,12 @@ for (const path of TEST_PROFILES) {
       const res = await page.goto(path, { waitUntil: 'domcontentloaded' });
       await skipIfBlocked(page, res);
       // The one a phone user sees first: the sticky bar if there is one, not the first in the HTML.
-      const book = await topVisible(page.getByRole('link', { name: /book appointment/i })
-        .or(page.getByRole('button', { name: /book appointment/i })));
+      // The new-site profile's first-screen buttons are "Book Video Call" and "Choose clinic (n)" (seen
+      // 21 Dec 2026); "Book Appointment" comes later, inside the booking box. Any of them starts a booking.
+      const START = /book appointment|book video (call|consultation)|choose clinic/i;
+      const book = await topVisible(page.getByRole('link', { name: START }).or(page.getByRole('button', { name: START })));
       await expect(book).toBeVisible();
+      info.annotations.push({ type: 'first_book_button', description: (await book.innerText()).replace(/\s+/g, ' ').trim() });
       const box = await book.boundingBox();
       const vh = page.viewportSize().height;
       const bottom = Math.round(box.y + box.height);
