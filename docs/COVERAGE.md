@@ -1,6 +1,6 @@
 # What is automated (coverage map)
 
-Updated 16 Dec 2026. ✅ automated daily · 🟡 partly or manual · ❌ not automated yet.
+Updated 22 Dec 2026. ✅ automated daily · 🟡 partly or manual · ❌ not automated yet.
 When you add or change a test, update this list so anyone can answer "is X covered?" in one look.
 
 ## By page: what runs on each one
@@ -191,7 +191,7 @@ Read-only; the question form is checked, never filled in or sent.
 ## Booking (in-clinic)
 | What | Status | Where | Notes |
 |---|---|---|---|
-| Book button visible on the first screen (phone) | ✅ | booking.spec.js, speed.spec.js | Sticky bar counts |
+| Book button visible on the first screen (phone) | ✅ | booking.spec.js, speed.spec.js | Sticky bar counts; "Book Video Call" and "Choose clinic" count too (22 Dec) |
 | Fee on the booking step matches the profile | ✅ | booking.spec.js | |
 | "Pay at clinic" shown | ✅ | booking.spec.js (booking step), booking-full.spec.js (thank-you page) | Booking step: missing (BK-004); thank-you page: shown |
 | Old site: full booking to thank-you page | ✅ | booking-full.spec.js | Real booking on the Momina test profile since 16 Dec (Unaiza Nisar's moved to Pediatrics, new site only, on 15 Dec). The test now fails clearly if the profile is no longer on the old site |
@@ -203,7 +203,7 @@ Read-only; the question form is checked, never filled in or sent.
 | Wrong OTP shows an error | ❌ | | Needs a test OTP |
 | Booking appears in My appointments | ❌ | | |
 | Cancel / reschedule | ❌ | | Out of scope for now (no cancel on the website) |
-| Booking from a listing page | ✅ (up to the booking page) | listing.spec.js | The listing's Book opens /callcenter#…; booking there is the same form as the profile |
+| Booking from a listing page | ✅ (up to the booking page or pop-up) | listing.spec.js | Since mid-Dec the listing's Book opens a booking pop-up on some listings and /callcenter… on others; both are accepted (22 Dec) |
 
 ## Video consultation and payment
 | What | Status | Where | Notes |
