@@ -2,7 +2,7 @@
 // Live on the new site (4 Dec 2026): Pediatrics, Gastroenterology and Urology, city and nationwide.
 // What a patient can do here: filter (All / In-clinic / Online, Available today, gender, fee),
 // sort (Recommended / Most experienced), "Load More", and tap a doctor's Book button or one of
-// the doctor's locations. Booking opens the doctor's booking page (/<doctor>/callcenter#...).
+// the doctor's locations. Booking opens the doctor's booking page (/<doctor>/callcenter...).
 // If the site changes, fix the selectors here once; the tests stay the same.
 const { expect } = require('@playwright/test');
 
@@ -44,10 +44,10 @@ class ListingPage {
     return this.page.getByRole('button', { name, exact: true });
   }
 
-  // Tapping a Book button on a card opens either the doctor's booking page (/<doctor>/callcenter#...)
-  // or, on phones since mid-Dec 2026, a booking pop-up on top of the listing. Both are correct.
+  // Tapping a Book button on a card opens either the doctor's booking page (/<doctor>/callcenter...)
+  // or, since mid-Dec 2026 (phone and desktop), a booking pop-up on top of the listing. Both are correct.
   // Waits for whichever comes and returns { kind: 'page' | 'popup', root }: look for things in root.
-  async bookingOpened(urlPart = /\/callcenter#/) {
+  async bookingOpened(urlPart = /\/callcenter/) {
     const popup = this.page.getByRole('dialog').filter({ hasText: /choose (a|an) (clinic|consultation)|choose date and time/i }).first();
     const kind = await Promise.any([
       this.page.waitForURL(urlPart, { timeout: 30_000 }).then(() => 'page'),
@@ -119,7 +119,9 @@ class ListingPage {
       // for video-only doctors.
       const nameLink = (nameEl && (nameEl.closest('a') || nameEl.querySelector('a')))
         || [...c.querySelectorAll('a[href]')].find((a) => !/callcenter|#/.test(a.getAttribute('href')));
-      const locations = [...c.querySelectorAll('a[href*="/callcenter#"]')]
+      // Clinic rows no longer carry "#hospital-<id>" in their link (21 Dec 2026); video rows still
+      // carry "#video-consultation". So match every /callcenter link that is not a Book button.
+      const locations = [...c.querySelectorAll('a[href*="/callcenter"]')]
         .filter((a) => !/^\s*book/i.test(text(a)))
         .map((a) => ({ text: text(a), href: a.getAttribute('href') }));
       const book = [...c.querySelectorAll('a')].filter((a) => /^\s*book/i.test(text(a)))
