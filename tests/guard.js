@@ -79,6 +79,10 @@ async function skipIfBookingLimit(page, doctor) {
     .filter((e) => e.offsetParent !== null || getComputedStyle(e).position === 'fixed')
     .map((e) => (e.innerText || '').replace(/\s+/g, ' ').trim())
     .filter((t) => t && t.length < 400)).catch(() => []);
+  // The old booking page shows it in a plain red box with no role or error class (seen 21 Dec 2026):
+  // "You have already booked two appointments with Dr. ..., to reschedule ... call our helpline."
+  const plain = page.getByText(/already booked (two|2) appointments/i).filter({ visible: true }).first();
+  if (await plain.count()) texts.push((await plain.innerText()).replace(/\s+/g, ' ').trim());
   const hit = texts.find((t) => LIMIT_RE.test(t));
   if (!hit) return;
   const note = `Booking blocked by the 2-open-appointments rule (${doctor}): "${hit.slice(0, 160)}". `

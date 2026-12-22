@@ -26,7 +26,8 @@ class ListingPage {
     this.sort = page.locator('#doctor-sort');
     // Search box above the list ("Search by Doctors"); suggestions appear in #doctor-search-results
     // as role=option items (mapped 13 Dec 2026). Tapping a doctor opens the profile.
-    this.search = page.getByPlaceholder('Search by Doctors');
+    // On phones the box says just "Search" since mid-Dec 2026 (seen in the 21 Dec run's screenshots).
+    this.search = page.getByPlaceholder(/^\s*search( by doctors)?\s*$/i).filter({ visible: true }).first();
     this.searchResults = page.locator('#doctor-search-results');
   }
 
@@ -37,7 +38,24 @@ class ListingPage {
     await this.search.pressSequentially(text, { delay: 90 });
   }
 
-  toggle(name) { return this.page.getByRole('button', { name, exact: true }); }
+  // On phones "Available today" is just "Today" since mid-Dec 2026.
+  toggle(name) {
+    if (name === 'Available today') return this.page.getByRole('button', { name: /^\s*(available )?today\s*$/i }).filter({ visible: true }).first();
+    return this.page.getByRole('button', { name, exact: true });
+  }
+
+  // Tapping a Book button on a card opens either the doctor's booking page (/<doctor>/callcenter#...)
+  // or, on phones since mid-Dec 2026, a booking pop-up on top of the listing. Both are correct.
+  // Waits for whichever comes and returns { kind: 'page' | 'popup', root }: look for things in root.
+  async bookingOpened(urlPart = /\/callcenter#/) {
+    const popup = this.page.getByRole('dialog').filter({ hasText: /choose (a|an) (clinic|consultation)|choose date and time/i }).first();
+    const kind = await Promise.any([
+      this.page.waitForURL(urlPart, { timeout: 30_000 }).then(() => 'page'),
+      popup.waitFor({ state: 'visible', timeout: 30_000 }).then(() => 'popup'),
+    ]).catch(() => null);
+    expect(kind, 'tapping Book opens the booking page or the booking pop-up').not.toBeNull();
+    return { kind, root: kind === 'popup' ? popup : this.page.locator('body') };
+  }
 
   async open(path) {
     return this.page.goto(path, { waitUntil: 'domcontentloaded' });
@@ -68,6 +86,9 @@ class ListingPage {
   }
 
   async choose(select, value, urlPart) {
+    // On phones the dropdowns can sit behind a "Filters" button (since mid-Dec 2026).
+    const filters = this.page.getByRole('button', { name: /^\s*filters\s*$/i }).filter({ visible: true }).first();
+    if (!(await select.isVisible()) && (await filters.count())) await filters.click();
     await select.selectOption(value);
     await this.page.waitForURL(urlPart, { timeout: 15_000 });
     await this.settle();

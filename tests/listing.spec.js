@@ -190,14 +190,18 @@ test('listing: "Book Appointment" opens the booking page on that clinic with the
   info.annotations.push({ type: 'doctor', description: `${card.name} · hospital ${hospitalId} · Rs ${fee}` });
 
   await listing.cards.filter({ hasText: card.name }).first().getByRole('link', { name: /^book appointment$/i }).click();
-  await page.waitForURL(/\/callcenter#hospital-\d+/, { timeout: 30_000 });
-  await expect(page.locator('h1'), 'the booking page names the same doctor').toContainText(card.name);
-  const checked = page.getByRole('radio', { checked: true });
+  const { kind, root } = await listing.bookingOpened(/\/callcenter#hospital-\d+/);
+  info.annotations.push({ type: 'booking_opened_as', description: kind });
+  if (kind === 'page') await expect(page.locator('h1'), 'the booking page names the same doctor').toContainText(card.name);
+  else await expect(root, 'the booking pop-up names the same doctor').toContainText(card.name);
+  const checked = root.getByRole('radio', { checked: true });
   await expect(checked, 'a clinic is already selected').toHaveCount(1);
   await expect.soft(checked, 'the selected clinic is not video').not.toContainText(/video consultation/i);
   if (fee) await expect.soft(checked, `the selected clinic shows the card’s fee (Rs ${fee})`).toContainText(new RegExp(`Rs\\.?\\s?${fee.toLocaleString('en-US')}`));
-  await expect.soft(page.getByRole('button', { name: /^book appointment$/i }), 'the button says "Book Appointment"').toBeVisible();
-  await expect.soft(page.locator('meta[name="robots"]'), 'the booking page is not indexed').toHaveAttribute('content', /noindex/);
+  if (kind === 'page') {
+    await expect.soft(page.getByRole('button', { name: /^book appointment$/i }), 'the button says "Book Appointment"').toBeVisible();
+    await expect.soft(page.locator('meta[name="robots"]'), 'the booking page is not indexed').toHaveAttribute('content', /noindex/);
+  }
 });
 
 test('listing: "Book Video Call" opens the booking page on video with the same fee', async ({ page }, info) => {
@@ -208,12 +212,13 @@ test('listing: "Book Video Call" opens the booking page on video with the same f
   info.annotations.push({ type: 'doctor', description: `${card.name} · video · Rs ${fee}` });
 
   await listing.cards.filter({ hasText: card.name }).first().getByRole('link', { name: /^book video call$/i }).click();
-  await page.waitForURL(/\/callcenter#video-consultation/, { timeout: 30_000 });
-  const checked = page.getByRole('radio', { checked: true });
+  const { kind, root } = await listing.bookingOpened(/\/callcenter#video-consultation/);
+  info.annotations.push({ type: 'booking_opened_as', description: kind });
+  const checked = root.getByRole('radio', { checked: true });
   await expect(checked, 'an option is already selected').toHaveCount(1);
   await expect.soft(checked, 'video consultation is selected').toContainText(/video consultation/i);
   if (fee) await expect.soft(checked, `it shows the card’s fee (Rs ${fee})`).toContainText(new RegExp(`Rs\\.?\\s?${fee.toLocaleString('en-US')}`));
-  await expect.soft(page.getByRole('button', { name: /^book video consultation$/i }), 'the button says "Book Video Consultation"').toBeVisible();
+  if (kind === 'page') await expect.soft(page.getByRole('button', { name: /^book video consultation$/i }), 'the button says "Book Video Consultation"').toBeVisible();
 });
 
 // Name as a patient would type it: without "Asst. Prof. Dr." and similar titles.
@@ -263,11 +268,12 @@ for (const path of OTHERS) {
     expect(first, 'a doctor with a way to book').toBeTruthy();
     const target = (first.book[0] || first.locations[0]).href;
     await listing.cards.filter({ hasText: first.name }).first().locator(`a[href="${target}"]`).first().click();
-    await page.waitForURL(/\/callcenter#/, { timeout: 30_000 });
+    const { kind, root } = await listing.bookingOpened();
+    test.info().annotations.push({ type: 'booking_opened_as', description: kind });
     // Some doctors on a new-site listing still have an old-site booking page (16 Dec: Islamabad
     // urologists). The old page has no radio buttons; its booking button is #book_now.
     const oldPage = page.locator('#book_now');
-    const newPage = page.getByRole('radio', { checked: true });
+    const newPage = root.getByRole('radio', { checked: true });
     await expect(oldPage.or(newPage).first(), 'the booking page shows a booking form').toBeVisible({ timeout: 20_000 });
     if (await oldPage.count()) {
       test.info().annotations.push({ type: 'booking_page', description: 'old site' });
