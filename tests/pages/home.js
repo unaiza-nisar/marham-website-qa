@@ -110,7 +110,9 @@ class HomePage {
         seen.push(`${path}: ${c.status()}`);
       }
       const listed = await item.isVisible();
-      test.info().annotations.push({ type: 'specialty_requests', description: `${listed ? 'list shown' : 'list NOT shown'} · ${seen.join(' | ') || 'no request sent'}`.slice(0, 400) });
+      const note = `${listed ? 'list shown' : 'list NOT shown'} · ${seen.join(' | ') || 'no request sent'}`.slice(0, 400);
+      test.info().annotations.push({ type: 'specialty_requests', description: note });
+      console.log(`specialty_requests: ${note}`); // also in the job log, for partial runs whose report is not published
       test.skip(!listed && blocked, 'Cloudflare blocked the request that loads the specialty list: test problem, not a site result');
     }
     await expect(item, `"${slug}" is in the list`).toBeVisible({ timeout: 15_000 });
