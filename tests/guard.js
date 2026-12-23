@@ -111,4 +111,4 @@ async function blockOrders(page) {
   return stopped;
 }
 
-module.exports = { politeGet, skipIfBlocked, skipIfBookingLimit, topVisible, setValue, sleep, blockOrders };
+module.exports = { CHALLENGE, politeGet, skipIfBlocked, skipIfBookingLimit, topVisible, setValue, sleep, blockOrders };

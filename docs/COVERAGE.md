@@ -35,7 +35,7 @@ To add a page to the basic checks, add its path to `KEY_PAGES` in `tests/urls.js
 | Cookie banner shown to a first visit, closes, choice remembered | ✅ | Phone: banner covers the bottom bar until accepted (flagged) |
 | Search: "dermatologist" → suggestion → Dermatologist listing | ✅ | Phone: the site moves the cursor to the city box, then the window, in the first ~0.7 s; letters typed then are lost (test waits; minor) |
 | Search with no match tells the patient | ✅ | Nothing shown today (flagged) |
-| In-clinic Visit → specialty → city listing | ✅ | A first visit is asked for a city first (test picks Lahore). List and listing show different doctor counts (recorded) |
+| In-clinic Visit → specialty → city listing | ✅ | A first visit is asked for a city first (test picks Lahore). List and listing show different doctor counts (recorded). The answers of the requests that load the specialties are recorded too; if Cloudflare blocked them the test is "not run", not failed |
 | Video Consultation → specialty → listing | ✅ | Lands on /doctors/pediatrician, not a video-only list (recorded) |
 | City picker changes the page (Karachi) | ✅ | |
 | Menu: opens, main sections and links, closes | ✅ | |
