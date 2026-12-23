@@ -2,7 +2,8 @@
 // Phone and desktop differ: on a phone, tapping the search box opens a full-screen search window
 // (#search-modal) and the menu sits behind the ☰ button; on desktop both are on the page.
 // If the site changes, fix the selectors here once; the tests stay the same.
-const { expect } = require('@playwright/test');
+const { expect, test } = require('@playwright/test');
+const { CHALLENGE } = require('../guard');
 
 const HELPLINE = '0311-1222398'; // the one helpline number (tracker T18 / Q2)
 
@@ -87,7 +88,30 @@ class HomePage {
     await expect(item.or(lahore), 'the window shows specialties or a city list').toBeVisible({ timeout: 15_000 });
     if (!(await item.isVisible()) && (await lahore.isVisible())) {
       this.askedCity = true;
+      // Tapping a city loads its specialties with a background request. On the GitHub machine the list
+      // sometimes stays on the cities (21-23 Dec 2026). Record what those requests answered, so a
+      // Cloudflare block ("not run") can be told apart from a site bug ("fail").
+      const calls = [];
+      const onDone = (r) => { if (/^(xhr|fetch)$/.test(r.request().resourceType()) && /marham\.pk$/.test(new URL(r.url()).hostname)) calls.push(r); };
+      const onFail = (r) => { if (/^(xhr|fetch)$/.test(r.resourceType()) && /marham\.pk$/.test(new URL(r.url()).hostname)) calls.push(r); };
+      this.page.on('response', onDone);
+      this.page.on('requestfailed', onFail);
       await lahore.click();
+      await item.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => {});
+      this.page.off('response', onDone);
+      this.page.off('requestfailed', onFail);
+      let blocked = false;
+      const seen = [];
+      for (const c of calls) {
+        const path = new URL(c.url()).pathname;
+        if (!c.status) { seen.push(`${path}: failed (${(c.failure() || {}).errorText})`); continue; }
+        const body = c.status() >= 400 ? await c.text().catch(() => '') : '';
+        if (c.status() === 429 || c.headers()['cf-mitigated'] || CHALLENGE.test(body)) blocked = true;
+        seen.push(`${path}: ${c.status()}`);
+      }
+      const listed = await item.isVisible();
+      test.info().annotations.push({ type: 'specialty_requests', description: `${listed ? 'list shown' : 'list NOT shown'} · ${seen.join(' | ') || 'no request sent'}`.slice(0, 400) });
+      test.skip(!listed && blocked, 'Cloudflare blocked the request that loads the specialty list: test problem, not a site result');
     }
     await expect(item, `"${slug}" is in the list`).toBeVisible({ timeout: 15_000 });
     const label = (await item.innerText()).replace(/\s+/g, ' ').trim();
