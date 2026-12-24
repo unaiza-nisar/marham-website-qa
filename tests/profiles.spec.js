@@ -13,6 +13,7 @@ const { test, expect } = require('./fixtures');
 const { captureAndSilenceBeacons } = require('./ga4');
 const { skipIfBlocked, topVisible } = require('./guard');
 const { markBug } = require('./mark');
+const { watchRequests } = require('./net');
 const { AB_PROFILES } = require('./urls');
 const { OldBookingPage } = require('./pages/old-booking');
 
@@ -31,6 +32,7 @@ for (const path of AB_PROFILES) {
       await captureAndSilenceBeacons(page);
       const host = new URL(baseURL).hostname;
       await context.addCookies([{ name: cookieFor(path), value: version, domain: host, path: '/' }]);
+      const calls = watchRequests(page);
       const res = await page.goto(path, { waitUntil: 'domcontentloaded' });
       await skipIfBlocked(page, res);
 
@@ -70,10 +72,18 @@ for (const path of AB_PROFILES) {
         const noTimes = page.getByRole('alert').filter({ hasText: /no open times/i });
         await expect(day.or(noTimes), 'the booking box shows days or a message').toBeVisible({ timeout: 15_000 });
         if (await noTimes.isVisible()) {
-          // 4 Dec 2026, Dr. Kanwal Zehra Zaidi (new): the clinic says "Available Today" but this says no times.
+          // The box also says "No open times" when the request for the times was refused, so look at what
+          // that request answered before calling it a site bug (24 Dec 2026: 7 of the 19 profiles said it).
+          const from = Date.now();
+          await day.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => {});
+          const shown = await day.isVisible();
           const said = (await checked.innerText()).replace(/\s+/g, ' ').slice(0, 90);
-          info.annotations.push({ type: 'no_open_times', description: said });
-          await markBug(page, info, noTimes, `No times offered for the selected clinic, which says: "${said}" (${version})`);
+          const { blocked, seen } = await calls.summary();
+          const note = `${shown ? `message went away, days shown after ${((Date.now() - from) / 1000).toFixed(1)} s` : 'message stayed 15 s'} · "${said}" · requests: ${seen.join(' | ') || 'none'}`.slice(0, 500);
+          info.annotations.push({ type: 'no_open_times', description: note });
+          console.log(`no_open_times ${slug(path)}: ${note}`); // also in the job log, for partial runs
+          test.skip(!shown && blocked, 'Cloudflare refused the request that loads the times: test problem, not a site result');
+          if (!shown) await markBug(page, info, noTimes, `No times offered for the selected clinic, which says: "${said}" (${version})`);
         }
         await expect(day, 'a day with free slots is offered').toBeVisible();
         await day.click();

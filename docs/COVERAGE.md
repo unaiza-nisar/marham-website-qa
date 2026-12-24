@@ -76,7 +76,7 @@ Each profile is opened as **new** and as **legacy** (cookie `ab_<doctor>`). Read
 |---|---|---|
 | The version asked for is served (x-ab-variant) | ✅ | All 18 profiles that load |
 | Book button on the first screen | ✅ | Both versions: ~780–830 px of 839 (sticky bar) |
-| Booking step: days and times offered, phone and name fields there | ✅ | **Bug:** Dr. Kanwal Zehra Zaidi (new): Atia General Hospital says "Available Today 07:00–09:00 PM" but the time box says "No open times… in the next few weeks"; Book stays disabled. Legacy offers slots |
+| Booking step: days and times offered, phone and name fields there | ✅ | **Bug:** Dr. Kanwal Zehra Zaidi (new): Atia General Hospital says "Available Today 07:00–09:00 PM" but the time box says "No open times… in the next few weeks"; Book stays disabled. Legacy offers slots. If the request for the times was refused by Cloudflare the test is "not run", not failed (24 Dec) |
 | Booking fee is one of the profile's fees | ✅ | |
 | Which clinic "Book Appointment" picks | 🟡 recorded | New and legacy often pick a different clinic and fee (e.g. Dr. Aisha Ahmad: new Rs 3,000, legacy Rs 2,000) |
 | Assoc. Prof. Dr. Mohammad Atiq ur Rehman | ⏭ skipped | Redirects to an old /online-consultation/ page in both versions, so it is not really in the 50/50 test |
