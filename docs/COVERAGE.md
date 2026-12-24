@@ -192,7 +192,7 @@ Read-only; the question form is checked, never filled in or sent.
 | What | Status | Where | Notes |
 |---|---|---|---|
 | Book button visible on the first screen (phone) | ✅ | booking.spec.js, speed.spec.js | Sticky bar counts |
-| Fee on the booking step matches the profile | ✅ | booking.spec.js | |
+| Fee on the booking step matches the profile | ✅ | booking.spec.js | Crossed-out old prices (discounts) are not counted as fees |
 | "Pay at clinic" shown | ✅ | booking.spec.js (booking step), booking-full.spec.js (thank-you page) | Booking step: missing (BK-004); thank-you page: shown |
 | Old site: full booking to thank-you page | ✅ | booking-full.spec.js | Real booking on the Momina test profile since 16 Dec (Unaiza Nisar's moved to Pediatrics, new site only, on 15 Dec). The test now fails clearly if the profile is no longer on the old site |
 | Old site: "Book Appointment" opens on a clinic option | ✅ | booking-full.spec.js | Opened on video on 30 Nov |
