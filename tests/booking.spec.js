@@ -13,6 +13,15 @@ const FEE = /Rs\.?\s?([\d,]{3,})/g;
 const fees = text => [...new Set([...text.matchAll(FEE)].map(m => Number(m[1].replace(/,/g, ''))))].sort((a, b) => a - b);
 // "Rs 2,500", "Rs.2500" and "Rs 2500" all match the same fee.
 const feeText = f => new RegExp(`Rs\\.?\\s?${String(f).replace(/\B(?=(\d{3})+(?!\d))/g, ',?')}\\b`);
+// Page text without crossed-out prices: on a discount the old price is shown with a line through it
+// ("Rs. 1,800 ~Rs. 2,000~"), and it is not a fee the patient pays.
+const textWithoutOldPrices = async page => {
+  const struck = await page.locator('body').evaluate(body => [...body.querySelectorAll('*')]
+    .filter(e => e.getClientRects().length && getComputedStyle(e).textDecorationLine.includes('line-through'))
+    .map(e => e.innerText.trim()).filter(Boolean));
+  const text = await page.locator('body').innerText();
+  return { text: struck.reduce((t, old) => t.replace(old, ' '), text), struck };
+};
 
 for (const path of TEST_PROFILES) {
   test.describe(`booking flow: ${path}`, () => {
@@ -38,18 +47,19 @@ for (const path of TEST_PROFILES) {
     test('fee on the booking page matches a fee shown on the profile', async ({ page }, info) => {
       const res = await page.goto(path, { waitUntil: 'domcontentloaded' });
       await skipIfBlocked(page, res);
-      const profileFees = fees(await page.locator('body').innerText());
+      const profileFees = fees((await textWithoutOldPrices(page)).text);
       const book = await topVisible(page.getByRole('link', { name: /book appointment/i })
         .or(page.getByRole('button', { name: /book appointment/i })));
       await book.click();
       await page.waitForLoadState('domcontentloaded');
       await page.waitForTimeout(3000);
-      const bookingText = await page.locator('body').innerText();
+      const { text: bookingText, struck } = await textWithoutOldPrices(page);
       const bookingFees = fees(bookingText);
       info.annotations.push(
         { type: 'profile_fees', description: profileFees.join(', ') || 'none found' },
         { type: 'booking_fees', description: bookingFees.join(', ') || 'none found' },
         { type: 'booking_url', description: page.url() },
+        { type: 'crossed_out_prices', description: struck.join(', ') || 'none' },
       );
 
       const wrong = bookingFees.filter(f => !profileFees.includes(f));
