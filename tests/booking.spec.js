@@ -22,8 +22,9 @@ for (const path of TEST_PROFILES) {
       const res = await page.goto(path, { waitUntil: 'domcontentloaded' });
       await skipIfBlocked(page, res);
       // The one a phone user sees first: the sticky bar if there is one, not the first in the HTML.
-      const book = await topVisible(page.getByRole('link', { name: /book appointment/i })
-        .or(page.getByRole('button', { name: /book appointment/i })));
+      // With two or more clinics the new profile's bar says "Choose clinic (2)" instead (25 Dec 2026).
+      const name = /book appointment|choose clinic/i;
+      const book = await topVisible(page.getByRole('link', { name }).or(page.getByRole('button', { name })));
       await expect(book).toBeVisible();
       const box = await book.boundingBox();
       const vh = page.viewportSize().height;
