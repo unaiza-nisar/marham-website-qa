@@ -6,15 +6,20 @@ const { blockOrders } = require('./guard');
 const clean = (u) => u.replace(/__cf_chl[^&]*/g, 'cf').slice(0, 170);
 const PAGES = [
   ['medicine search', '/medicines?letter=all&search=panadol'],
+  ['medicine search 2', '/medicines?letter=all&search=brufen'],
   ['medicines', '/medicines'],
-  ['listing', '/doctors/lahore/pediatrician'],
-  ['listing fee filter', '/doctors/lahore/pediatrician?fee=0%3A500'],
-  ['listing karachi today', '/doctors/karachi/gastroenterologist?available=today'],
-  ['profile slots', '/doctors/lahore/gynecologist/prof-dr-shamayela-hanif'],
-  ['labs', '/labs'],
+  ['peds lahore fee', '/doctors/lahore/pediatrician?fee=0%3A500'],
+  ['gastro karachi fee', '/doctors/karachi/gastroenterologist?fee=0%3A500'],
+  ['uro lahore fee', '/doctors/lahore/urologist?fee=0%3A500'],
+  ['uro lahore', '/doctors/lahore/urologist'],
+  ['new profile slots unaiza', '/doctors/lahore/pediatrician/dr-unaiza-nisar-testing-account'],
+  ['new profile slots shamayela', '/doctors/lahore/gynecologist/prof-dr-shamayela-hanif'],
+  ['new profile slots imran-zia', '/doctors/lahore/dentist/dr-imran-zia'],
   ['surgery dvt', '/surgeries/venous-thrombectomy-dvt'],
   ['surgery carotid', '/surgeries/carotid-endarterectomy'],
+  ['surgery hijama', '/surgeries/hijama'],
 ];
+const cookieFor = (path) => `ab_${path.split('/').pop().replace(/^(asst-prof-dr|assoc-prof-dr|prof-dr|dr)-/, '')}`;
 for (const [name, path] of PAGES) {
   test(`probe ${name}`, async ({ page, context }, info) => {
     await captureAndSilenceBeacons(page);
@@ -24,6 +29,7 @@ for (const [name, path] of PAGES) {
     page.on('response', (r) => { const u = r.url(); if (/marham\.pk/.test(u) && (r.status() >= 400 || /\/api\/|_rsc/.test(u))) rows.push(`${r.status()} ${r.request().method()} ${clean(u)} cf-mitigated=${r.headers()['cf-mitigated'] || '-'}`); });
     page.on('pageerror', (e) => rows.push(`pageerror ${String(e.message).slice(0, 160)}`));
     page.on('requestfailed', (r) => { if (/marham\.pk/.test(r.url())) rows.push(`failed ${r.method()} ${clean(r.url())} ${r.failure() && r.failure().errorText}`); });
+    if (/shamayela|imran/.test(name)) { try { await context.addCookies([{ name: cookieFor(path), value: 'new', domain: 'www.marham.pk', path: '/' }]); } catch (e) { console.log('PROBE cookie', e.message); } }
     const res = await page.goto(path, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(6000);
     if (name === 'medicines') {
@@ -31,7 +37,7 @@ for (const [name, path] of PAGES) {
       if (await b.count()) { await b.first().click(); await b.first().pressSequentially('panadol', { delay: 80 }); await page.waitForTimeout(4000); }
     }
     if (name === 'listing') { await page.getByRole('button', { name: /^today$/i }).first().click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(4000); }
-    if (name === 'profile slots') { await page.getByRole('button', { name: /book appointment/i }).locator('visible=true').first().click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(8000); }
+    if (/slots/.test(name)) { await page.getByRole('button', { name: /book appointment|choose clinic/i }).locator('visible=true').first().click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(8000); }
     const text = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
     const flags = ['Something went wrong', 'No doctors matched', 'No open times', 'No medicines found', 'Web server is down', 'security verification'].filter((s) => text.includes(s));
     console.log(`PROBE [${info.project.name}] ${name}: page ${res && res.status()} final ${clean(page.url())} flags=${JSON.stringify(flags)} text="${text.slice(0, 160).replace(/\+?\d{10,}/g, '#')}"`);
