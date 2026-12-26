@@ -79,6 +79,10 @@ async function skipIfBookingLimit(page, doctor) {
     .filter((e) => e.offsetParent !== null || getComputedStyle(e).position === 'fixed')
     .map((e) => (e.innerText || '').replace(/\s+/g, ' ').trim())
     .filter((t) => t && t.length < 400)).catch(() => []);
+  // The old booking page shows its message in a plain box that none of the areas above match (25 and
+  // 26 Dec 2026: "You have already booked two appointments with Dr. ..."), so look for that sentence too.
+  const plain = page.getByText(/already booked (two|2) appointments/i).filter({ visible: true }).last();
+  if (await plain.count()) texts.push((await plain.innerText()).replace(/\s+/g, ' ').trim());
   const hit = texts.find((t) => LIMIT_RE.test(t));
   if (!hit) return;
   const note = `Booking blocked by the 2-open-appointments rule (${doctor}): "${hit.slice(0, 160)}". `

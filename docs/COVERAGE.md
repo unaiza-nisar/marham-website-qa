@@ -199,7 +199,7 @@ Read-only; the question form is checked, never filled in or sent.
 | Old site: OTP asked | ✅ (recorded) | booking-full.spec.js | Not asked today (code skips it) |
 | New site: clinic → day → time → details → OTP screen | ✅ | booking-full.spec.js | Ehsan Bhatti test profile, new version forced by cookie. Clinics are a radio list since Dec; the new site also starts on video |
 | New site: OTP verify → booked | 🟡 manual | booking-full.spec.js with MANUAL_OTP=1 | Passed 4 Dec. Needs a person; automatic once developers give a test OTP on staging |
-| 2-open-appointments rule | ✅ (skips) | booking-full.spec.js | QA TEST can't have more than 2 "In Process" appointments with one doctor: the test is skipped with a `booking_limit` note; change the old ones' status in the admin panel. Not yet seen in a run |
+| 2-open-appointments rule | ✅ (skips) | booking-full.spec.js | QA TEST can't have more than 2 "In Process" appointments with one doctor: the test is skipped with a `booking_limit` note; change the old ones' status in the admin panel. Seen on 25 and 26 Dec (video booking, Dr. Momina Testing): the message sits in a plain box, so it is now also found by its text |
 | Wrong OTP shows an error | ❌ | | Needs a test OTP |
 | Booking appears in My appointments | ❌ | | |
 | Cancel / reschedule | ❌ | | Out of scope for now (no cancel on the website) |
