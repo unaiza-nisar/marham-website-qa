@@ -1,92 +1,53 @@
-// Medicines on the NEW site, on phone and desktop: search, a medicine page, and the order form.
-// Mapped on the live site on 13 Dec 2026.
-//
-// SAFETY: no medicine order is ever placed.
-// - blockOrders() stops every POST/PUT/PATCH/DELETE to marham.pk before it leaves the browser.
-// - On /medicines/delivery the only Submit is on the EMPTY form (to see the error messages).
-//   No name, phone number or address is typed.
-const { test, expect } = require('./fixtures');
+// TEMPORARY PROBE (26 Dec 2026), not for merging. Read-only: order/booking requests are stopped.
+// 1. Load More on the phone listing: tapped at once and after the page has settled.
+// 2. What the request for booking times answers for two doctors.
+const { test } = require('./fixtures');
 const { captureAndSilenceBeacons } = require('./ga4');
-const { skipIfBlocked, blockOrders } = require('./guard');
-const { markBug } = require('./mark');
+const { blockOrders } = require('./guard');
+const CARD = '[class*="doctor-card-module__"][class*="__card"]';
+const clean = (u) => u.replace(/__cf_chl[^&]*/g, 'cf').slice(0, 170);
+const names = (page) => page.locator(CARD).evaluateAll((cs) => cs.map((c) => ((c.querySelector('[class*="__name"]:not([class*="nameRow"])') || {}).textContent || '').trim()));
 
-const MED = '/medicines/panadol-tablet';
-const ORDER = '/medicines/delivery';
-
-let stopped;
-test.beforeEach(async ({ page }) => {
-  await captureAndSilenceBeacons(page);
-  stopped = await blockOrders(page);
-});
-test.afterEach(async () => {
-  expect(stopped, 'no order request was sent').toEqual([]);
-});
-
-const searchBox = (page) => page.getByRole('searchbox', { name: 'Search medicines' });
-const medLinks = (page, re) => page.locator('a[href^="/medicines/"]').locator('visible=true').filter({ hasText: re });
-
-test('medicine search: typing suggests medicines and Search lists them', async ({ page }) => {
-  const res = await page.goto('/medicines', { waitUntil: 'domcontentloaded' });
-  await skipIfBlocked(page, res);
-  await expect(page.locator('h1').first()).toHaveText(/medicine/i);
-  await searchBox(page).click();
-  await searchBox(page).pressSequentially('panadol', { delay: 80 });
-  await expect.poll(() => medLinks(page, /panadol/i).count(), { message: 'suggestions appear while typing', timeout: 8000 })
-    .toBeGreaterThan(0);
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
-  await expect(page).toHaveURL(/[?&]search=panadol/);
-  const results = medLinks(page, /panadol/i);
-  expect(await results.count(), 'Search lists Panadol medicines').toBeGreaterThan(0);
-  await results.filter({ hasText: /^Panadol Tablet/ }).first().click();
-  await expect(page).toHaveURL(new RegExp(`${MED}$`));
-  await expect(page.locator('h1').first()).toHaveText(/panadol/i);
-});
-
-test('medicine search: no match says so', async ({ page }, info) => {
-  const res = await page.goto('/medicines?letter=all&search=qqzzxxw', { waitUntil: 'domcontentloaded' });
-  await skipIfBlocked(page, res);
-  const msg = page.getByText(/no medicines found/i).first();
-  const shown = await msg.isVisible().catch(() => false);
-  if (!shown) await markBug(page, info, page.locator('main'), 'No message when a medicine search finds nothing');
-  expect(shown, '"No medicines found" is shown').toBe(true);
-});
-
-test('medicine page: has a heading, a prescription note and a way to order', async ({ page }, info) => {
-  const res = await page.goto(MED, { waitUntil: 'domcontentloaded' });
-  await skipIfBlocked(page, res);
-  await expect(page.locator('h1').first()).toHaveText(/panadol/i);
-  await expect(page.locator('a[href="#prescription-requirement"]').first(), 'a link to the prescription note').toBeAttached();
-  const order = page.locator(`a[href*="${ORDER}"]`).locator('visible=true');
-  expect(await order.count(), 'the page links to the order form').toBeGreaterThan(0);
-  // Where the first order link sits on the phone (recorded, not judged).
-  const box = await order.first().boundingBox();
-  info.annotations.push({ type: 'first_order_link_y', description: `${box ? Math.round(box.y) : '?'} px` });
-  await order.first().click();
-  await expect(page).toHaveURL(new RegExp(`${ORDER}`));
-});
-
-test('medicine order form: an empty Submit shows what is missing and sends nothing', async ({ page }, info) => {
-  const res = await page.goto(ORDER, { waitUntil: 'domcontentloaded' });
-  await skipIfBlocked(page, res);
-  await expect(page.locator('h1').first()).toHaveText(/order medicine/i);
-  await page.getByRole('button', { name: 'Submit', exact: true }).click();
-  const body = await page.locator('main').innerText();
-  for (const [what, re] of [
-    ['medicines or prescription', /prescription is required|write your medicines/i],
-    ['patient name', /please enter name/i],
-    ['phone number', /please enter phone number/i],
-    ['city', /please select city/i],
-    ['address', /please enter address/i],
-  ]) {
-    expect.soft(body, `an error for the missing ${what}`).toMatch(re);
-  }
-  // City list: home delivery is in Pakistan. On 13 Dec the list also had cities in Turkey and
-  // Saudi Arabia (shared city table); flagged as a soft finding.
-  const city = page.getByRole('combobox', { name: /city/i }).or(page.locator('select')).first();
-  const options = await city.evaluate((s) => [...s.options].map((o) => o.text.trim()));
-  expect(options, 'Lahore is a choice').toContain('Lahore');
-  const foreign = options.filter((o) => /^(Istanbul|Izmir|Kayseri|Konya|Ankara|Riyadh|Jeddah|Dubai|Doha)$/i.test(o));
-  info.annotations.push({ type: 'cities', description: `${options.length - 1} cities; outside Pakistan: ${foreign.join(', ') || 'none'}` });
-  if (foreign.length) await markBug(page, info, city, `Delivery city list includes cities outside Pakistan: ${foreign.join(', ')}`);
-  expect.soft(foreign, 'only cities Marham delivers to').toEqual([]);
-});
+for (const [label, wait] of [['at once', 0], ['at once again', 0], ['after 2 s', 2000], ['after 6 s', 6000], ['after 6 s again', 6000]]) {
+  test(`probe load more ${label}`, async ({ page }, info) => {
+    await captureAndSilenceBeacons(page); await blockOrders(page);
+    const rows = [];
+    await page.goto('/doctors/lahore/pediatrician', { waitUntil: 'domcontentloaded' });
+    await page.locator(CARD).first().waitFor();
+    if (wait) await page.waitForTimeout(wait);
+    page.on('response', (r) => { const q = r.request(); if (/marham\.pk/.test(r.url()) && (q.isNavigationRequest() || /page=2|_rsc/.test(r.url()))) rows.push(`${r.status()} ${q.isNavigationRequest() ? 'FULL PAGE' : q.resourceType()} ${clean(r.url())} cf=${r.headers()['cf-mitigated'] || '-'}`); });
+    const before = await names(page);
+    await page.getByRole('link', { name: /load more/i }).click();
+    await page.waitForURL(/[?&]page=2\b/, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(6000);
+    const after = await names(page);
+    const kept = before.filter((n) => after.includes(n)).length;
+    const text = (await page.locator('main').innerText().catch(() => '')).match(/Showing[^\n]*/);
+    console.log(`PROBE [${info.project.name}] load more ${label}: before ${before.length} (${before[0]}), after ${after.length} (${after[0]}), first doctors kept ${kept}, "${text}", url ${clean(page.url())}, prev link ${await page.getByRole('link', { name: /previous|load previous/i }).count()}`);
+    [...new Set(rows)].filter((r) => /page=2|FULL/.test(r)).slice(0, 8).forEach((r) => console.log(`PROBE    ${label}: ${r}`));
+  });
+}
+const cookieFor = (path) => `ab_${path.split('/').pop().replace(/^(asst-prof-dr|assoc-prof-dr|prof-dr|dr)-/, '')}`;
+for (const path of require('./urls').AB_PROFILES.filter((p) => /kanwal|shazia-jatoi|shamayela/.test(p))) {
+  test(`probe times ${path}`, async ({ page, context }, info) => {
+    await captureAndSilenceBeacons(page); await blockOrders(page);
+    await context.addCookies([{ name: cookieFor(path), value: 'new', domain: 'www.marham.pk', path: '/' }]);
+    const rows = [];
+    page.on('response', async (r) => { if (/available-slots/.test(r.url())) { const b = (await r.text().catch(() => '')).replace(/\s+/g, ' '); rows.push(`${r.status()} ${clean(r.url())} cf=${r.headers()['cf-mitigated'] || '-'} post=${(r.request().postData() || '').slice(0, 120)} body(${b.length})=${b.slice(0, 260)}`); } });
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(3000);
+    await page.getByRole('button', { name: /^book appointment$/i }).locator('visible=true').first().click({ timeout: 8000 }).catch((e) => rows.push('click ' + e.message.slice(0, 80)));
+    await page.waitForTimeout(6000);
+    const radios = page.getByRole('radio');
+    const n = await radios.count();
+    for (let i = 0; i < Math.min(n, 6); i++) {
+      await radios.nth(i).click({ timeout: 4000 }).catch(() => {});
+      await page.waitForTimeout(4000);
+      const said = (await radios.nth(i).innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 90);
+      const days = await page.getByRole('button', { name: /\b[1-9]\d*\s+slots?\b/i }).count();
+      const none = await page.getByRole('alert').filter({ hasText: /no open times/i }).count();
+      console.log(`PROBE [${info.project.name}] times ${path.split('/').pop()} option ${i + 1}/${n} "${said}": days with slots ${days}, "No open times" ${none}`);
+    }
+    [...new Set(rows)].slice(0, 12).forEach((r) => console.log(`PROBE    times ${path.split('/').pop()}: ${r}`));
+  });
+}
