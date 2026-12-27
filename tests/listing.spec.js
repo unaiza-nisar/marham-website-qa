@@ -64,6 +64,8 @@ test('listing: Load More adds the next doctors without repeats', async ({ page }
   const before = (await listing.readCards()).map((c) => c.name);
   await expect(listing.loadMore, 'a Load More link is shown').toBeVisible();
   await listing.tapLoadMore();
+  // The address changes before the next cards arrive, so wait for them before reading the list.
+  await expect.poll(() => listing.cards.count(), { message: 'more doctors are shown' }).toBeGreaterThan(before.length);
   const after = (await listing.readCards()).map((c) => c.name);
   expect(after.length, 'more doctors are shown').toBeGreaterThan(before.length);
   expect(after.slice(0, before.length), 'the first doctors stay in place').toEqual(before);
