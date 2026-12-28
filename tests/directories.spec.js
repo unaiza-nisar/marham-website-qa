@@ -7,7 +7,7 @@
 //  - /symptoms (old site): common symptoms, categories that open a window, and a search. Every symptom
 //    ends on a doctor listing with ?symptom=<name>. The listing's city is the visitor's.
 const { test, expect } = require('./fixtures');
-const { skipIfBlocked, politeGet } = require('./guard');
+const { skipIfBlocked, politeGet, sleep } = require('./guard');
 const { markBug } = require('./mark');
 const { start, openPage } = require('./readonly');
 const { ListingPage } = require('./pages/listing');
@@ -146,13 +146,22 @@ for (const path of ['/diseases/vertigo', '/all-services/braces']) {
     let index = 0;
     while (index < cards.length && !(video(cards[index]) && await opensBooking(request, video(cards[index]).href))) index += 1;
     expect(index, 'a doctor who can be booked by video').toBeLessThan(cards.length);
+    await sleep(8000); // that check just read the same address: a tap straight after it gets Cloudflare's security page
+    let opened = null;
+    page.on('response', (r) => { if (r.request().isNavigationRequest() && r.frame() === page.mainFrame()) opened = r; });
     await listing.cards.nth(index).getByRole('link', { name: /^book video call$/i }).filter({ visible: true }).click();
     await page.waitForURL(/\/callcenter|\/online-consultation\//, { timeout: 30_000 });
-    await skipIfBlocked(page, null);
+    await skipIfBlocked(page, opened);
     info.annotations.push({ type: 'booking_page', description: `${cards[index].name}: ${new URL(page.url()).pathname}` });
     const oldForm = page.locator('#book_now');
     const newForm = page.getByRole('radio', { checked: true });
-    await expect(oldForm.or(newForm).first(), 'the booking form is shown').toBeVisible({ timeout: 20_000 });
+    try {
+      await expect(oldForm.or(newForm).first(), 'the booking form is shown').toBeVisible({ timeout: 20_000 });
+    } catch (e) {
+      await skipIfBlocked(page, opened); // the security page can also appear after the page has opened
+      info.annotations.push({ type: 'page_shown', description: `${opened ? opened.status() : '?'} "${await page.title()}": ${(await page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 300)}` });
+      throw e;
+    }
     // A video doctor's own profile offers nothing but video, so there is no choice to check there.
     if (/\/online-consultation\/(?!request)/.test(page.url())) return;
     if (await oldForm.count()) await expect(oldForm, 'it opens on video').toHaveValue(/video consultation/i);
