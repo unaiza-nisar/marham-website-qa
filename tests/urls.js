@@ -61,4 +61,12 @@ const EXPECT_NEW_STACK = [
   '/surgeries',
 ];
 
-module.exports = { KEY_PAGES, AB_PROFILES, TEST_PROFILES, EXPECT_NEW_STACK };
+// Hospital pages (28 Dec 2026). Taj is one of the hospitals in the 50/50 test; the cookie
+// below set to new or legacy picks its version. KRL is on the old site only.
+const SPLIT_HOSPITAL = '/hospitals/karachi/taj-medical-complex/saddar';
+const SPLIT_HOSPITAL_COOKIE = 'ab_hosp-karachi-taj-medical-complex-saddar';
+const OLD_HOSPITAL = '/hospitals/islamabad/krl-hospital/sector-g-9-1';
+
+module.exports = {
+  KEY_PAGES, AB_PROFILES, TEST_PROFILES, EXPECT_NEW_STACK, SPLIT_HOSPITAL, SPLIT_HOSPITAL_COOKIE, OLD_HOSPITAL,
+};

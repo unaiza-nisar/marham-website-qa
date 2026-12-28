@@ -12,6 +12,7 @@ When you add or change a test, update this list so anyone can answer "is X cover
 | 3 test profiles | ✅ | ✅ (1) | ❌ | ✅ OTP events (booking-full) | ✅ booking, booking-full | ❌ |
 | /labs, /medicines, /surgeries | ✅ | ✅ | ✅ (/medicines) | ✅ (/labs) | ✅ labs.spec.js, medicines.spec.js, surgeries.spec.js (below) | ✅ links.spec.js |
 | 4-specialty 50/50 listing split (pulmo, neuro physician, ENT, neurosurgeon × LHR, KHI, ISB, RWP) | ✅ split.spec.js | ❌ | ❌ | ❌ | ✅ each group gets its own site, Googlebot version | ❌ |
+| Hospital pages: Taj Medical Complex Karachi (50/50, both versions), KRL Islamabad, /hospitals/lahore | ✅ (rules: sections.spec.js) | ❌ | ❌ | ❌ | ✅ hospitals.spec.js (below) | ✅ specialty links (sections.spec.js) |
 | Hospitals (city + a hospital), Health Hub (home + a post), Forum (home + threads), a lab, a medicine | ✅ sections.spec.js | ❌ | ❌ | ❌ | ✅ section rules (below) | ✅ a hospital (links.spec.js) |
 | Footer, info and legal pages (/termsofuse-privacy, /about, /contact, /doctors, /doctors/cities, /doctors/all), 404 pages | ✅ basics.spec.js | ❌ | ❌ | ❌ | ✅ (below) | ✅ footer |
 | Accessibility: home, Lahore Peds listing, a test profile, /labs, /medicines | | | | | ✅ a11y.spec.js (below) | |
@@ -95,10 +96,28 @@ Each test starts from the section's main page and follows a real link on it. Eve
 | What | Status | Notes (13 Dec 2026) |
 |---|---|---|
 | Hospitals: city page + a hospital; hospital lists its doctors; no short links | ✅ (fails today) | **Bug:** Evercare Lahore map link is a goo.gl short link (T27, 939 hospitals) |
+| Hospitals: every specialty link opens a page with doctors (Taj new and old site, KRL) | ✅ | Added 28 Dec: 21, 21 and 18 links, none broken or empty |
 | Health Hub: home has one H1 with text; a post names a reviewer and has a date | ✅ (fails today) | **Bug:** Health Hub home's only H1 is the logo image (no text). Posts: reviewer and date ✅ |
 | Forum: answered threads indexable, empty threads noindex (D5d) | ✅ | Newest 4 threads + 2 long-running answered threads |
 | Labs: list + a lab; a way to book; HTML under 600 KB | ✅ (fails today) | **Bug:** Marham Lab page is 949 KB (Chughtai Lab 2.6 MB) |
 | Medicines: no Product/Drug/Offer markup; reviewer named | ✅ | |
+
+## Hospital pages (hospitals.spec.js, phone and desktop) — added 28 Dec 2026, 13 tests
+Read-only: nothing is typed, the form's Book button is never pressed, every POST is stopped in the browser (except
+the new site's Load More, which only reads doctors). Taj Medical Complex Karachi is opened as **new** and **legacy**
+(cookie `ab_hosp-karachi-taj-medical-complex-saddar`); KRL Islamabad is on the old site. The specialty links are the
+only filter on a hospital page: there is no fee, gender or day filter.
+
+| What | Status | Notes (28 Dec) |
+|---|---|---|
+| Each doctor is listed once, shows this hospital and a fee | ✅ | Bookable doctors only for hospital and fee |
+| Tapping a specialty shows only that specialty's doctors; the number in the heading matches | ✅ | Doctors are listed under their main specialty only |
+| Load More adds doctors, none twice (Taj, both versions) | ✅ | New 12 → 24, old 10 → 20 |
+| Load More on /hospitals/lahore adds hospitals, none twice | ✅ | 10 → 20 |
+| Book Appointment → the doctor's booking form, on this hospital, same fee, times offered | ✅ (fails today on the old site) | **Bug:** on old-site hospital pages the form opens on Video Consultation (Taj: Rs 500 instead of the clinic's Rs 1,000). New site: opens on the hospital |
+| New site: every Book button opens the hospital being viewed (owner's rule, 28 Dec) | ✅ (fails today) | **Bug:** 5 of the first 12 doctors at Taj open another clinic, e.g. Dr. Daulat Pinjani → Yousuf Grand Square. Names in `book_opens_other_clinic` |
+| Old site: tapping a doctor's location opens the booking window for this hospital, with a time | ✅ | |
+| Sending the booking | ❌ | Real doctors: never |
 
 ## Lab tests (labs.spec.js, phone and desktop) — added 13 Dec 2026, 8 tests
 Never places an order: every POST/PUT/PATCH/DELETE to marham.pk is stopped in the browser
@@ -238,8 +257,8 @@ Read-only; the question form is checked, never filled in or sent.
 On the 12 Dec daily run, 32 checks were "not run" because Cloudflare showed its security page to GitHub's machine. Since 13 Dec a security page that appears mid-check is also reported as "not run", not as a bug. Fix (needs a developer): a Cloudflare rule that lets requests with the header `X-QA-Token: <secret>` through, and the same secret saved in GitHub as `QA_CF_TOKEN` (Settings → Secrets → Actions). The tests already send it when the secret exists.
 
 ## Not covered yet
-- Online consultation, diseases and services pages; hospital filters and booking from a hospital page.
+- Online consultation, diseases and services pages.
 - Badges on the booking page itself beyond the first badged doctor; what "Instant booking" means after booking (confirmation time).
-- Login; the last step of a lab or medicine order (would place a real order; the tests stop before it); hospital booking.
+- Login; the last step of a lab or medicine order (would place a real order; the tests stop before it); sending a booking made from a hospital page.
 - Patient and doctor apps (would need Appium or Maestro).
 - API-level tests (slots, OTP, booking) — faster and more stable than browser tests.

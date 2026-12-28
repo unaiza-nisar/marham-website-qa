@@ -21,6 +21,7 @@
     "test:sections": "playwright test tests/sections.spec.js",
     "test:labs": "playwright test tests/labs.spec.js",
     "test:medicines": "playwright test tests/medicines.spec.js",
+    "test:hospitals": "playwright test tests/hospitals.spec.js",
     "test:old-listing": "playwright test tests/old-listing.spec.js",
     "test:basics": "playwright test tests/basics.spec.js",
     "test:a11y": "playwright test tests/a11y.spec.js",
