@@ -11,8 +11,8 @@ const { skipIfBlocked, blockOrders, sleep } = require('./guard');
 
 // These tests are short: without a pause they load pages faster than Cloudflare allows (seen 28 Dec 2026).
 const PAUSE_MS = 8000;
-// The site's own usage counter: still stopped, but not a sign that something was sent.
-const COUNTER = /\/api\/user\/tracking$/;
+// The site's own usage and speed counters: still stopped, but not a sign that something was sent.
+const COUNTER = /\/api\/(user\/tracking|cwv\/record)$/;
 const isMarham = (url) => /(^|\.)marham\.pk$/.test(new URL(url).hostname);
 
 async function start(page) {

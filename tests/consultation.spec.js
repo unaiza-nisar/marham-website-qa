@@ -88,7 +88,7 @@ test('online consultation: Video Call on a doctor’s page opens the booking for
   await expect(page.locator('h1')).toContainText(/ehsan bhatti/i);
   const form = new OldBookingPage(page);
   await expect(form.submit, 'the form is for a video consultation').toHaveValue(/book video consultation/i);
-  const videoRow = page.getByRole('link', { name: /video consultation.*rs\./i }).filter({ visible: true }).first();
+  const videoRow = page.locator('a[href*="/online-consultation/request"]').filter({ hasText: /Rs\./ }).filter({ visible: true }).first();
   const fee = Number(((await videoRow.innerText()).match(/Rs\.?\s*([\d,]+)/) || [])[1].replace(/,/g, ''));
 
   await page.getByRole('link', { name: /^(book )?video call$/i }).filter({ visible: true }).first().click();

@@ -7,7 +7,7 @@
 //  - /symptoms (old site): common symptoms, categories that open a window, and a search. Every symptom
 //    ends on a doctor listing with ?symptom=<name>. The listing's city is the visitor's.
 const { test, expect } = require('./fixtures');
-const { skipIfBlocked } = require('./guard');
+const { skipIfBlocked, politeGet } = require('./guard');
 const { markBug } = require('./mark');
 const { start, openPage } = require('./readonly');
 const { ListingPage } = require('./pages/listing');
@@ -84,6 +84,13 @@ test('services: a search with no match tells the patient', async ({ page }) => {
 });
 
 // ---- The doctors on a disease page and a service page ----
+// A booking link that sends the patient back to the doctor's profile is a dead end: that doctor has no
+// online booking there, only a phone number (28 Dec 2026: the first doctor on /all-services/braces).
+async function opensBooking(request, href) {
+  const res = await politeGet(request, href.split('#')[0]);
+  return res.status() === 200 && /\/callcenter$|\/online-consultation\/request$/.test(new URL(res.url()).pathname);
+}
+
 for (const path of ['/diseases/vertigo', '/all-services/braces']) {
   test(`${path}: doctors are listed with a way to book, and Load More adds others`, async ({ page }, info) => {
     await openPage(page, path);
@@ -101,10 +108,27 @@ for (const path of ['/diseases/vertigo', '/all-services/braces']) {
     // The doctors are added in place, or the next page opens. Either way there must be new ones.
     const fresh = async () => (await listing.readCards().catch(() => [])).filter((c) => !cards.some((b) => b.profile === c.profile));
     await session.unlessRefused(() => expect.poll(async () => (await fresh()).length, { message: 'more doctors are shown', timeout: 30_000 }).toBeGreaterThan(0));
+    const after = await listing.readCards();
+    const added = after.some((c) => c.profile === cards[0].profile) && after.length > cards.length;
+    if (added) expect.soft(dupes(after.map((c) => c.profile)), 'Load More repeats no doctor').toEqual([]);
     info.annotations.push({ type: 'load_more', description: `${cards.length} doctors, then ${(await fresh()).length} new ones at ${new URL(page.url()).pathname}${new URL(page.url()).search}; background answer: ${answers.join(', ') || 'none'}` });
   });
 
-  test(`${path}: "Online" shows only doctors with video, and Book Video Call opens the booking form (not sent)`, async ({ page }, info) => {
+  test(`${path}: every Book button leads to a booking form`, async ({ page, request }, info) => {
+    test.setTimeout(120_000);
+    await openPage(page, path);
+    const listing = new ListingPage(page);
+    await listing.expectLoaded();
+    const cards = (await listing.readCards()).filter((c) => c.book.length);
+    const deadEnds = [];
+    for (const c of cards) if (!(await opensBooking(request, c.book[0].href))) deadEnds.push(c.name);
+    info.annotations.push({ type: 'book_buttons', description: `${cards.length} doctors checked; no booking form: ${deadEnds.join(', ') || 'none'}` });
+    if (deadEnds.length) await markBug(page, info, listing.cards.filter({ hasText: deadEnds[0] }).first(), `Book buttons of ${deadEnds[0]} open the profile, which has no booking form`);
+    expect(deadEnds, 'doctors whose Book button does not open a booking form').toEqual([]);
+  });
+
+  test(`${path}: "Online" shows only doctors with video, and Book Video Call opens the booking form on video (not sent)`, async ({ page, request }, info) => {
+    test.setTimeout(120_000);
     await openPage(page, path);
     const listing = new ListingPage(page);
     await listing.expectLoaded();
@@ -113,13 +137,22 @@ for (const path of ['/diseases/vertigo', '/all-services/braces']) {
     await listing.settle();
     const cards = await listing.readCards();
     expect(cards.length, 'doctors are listed').toBeGreaterThan(0);
-    expect.soft(cards.filter((c) => !c.book.some((b) => /video/i.test(b.text))).map((c) => c.name), 'every doctor has Book Video Call').toEqual([]);
+    const video = (c) => c.book.find((b) => /video/i.test(b.text));
+    expect.soft(cards.filter((c) => !video(c)).map((c) => c.name), 'every doctor has Book Video Call').toEqual([]);
 
-    await page.getByRole('link', { name: /^book video call$/i }).filter({ visible: true }).first().click();
+    // The first doctor who can be booked online (the others fail the test above).
+    let index = 0;
+    while (index < cards.length && !(video(cards[index]) && await opensBooking(request, video(cards[index]).href))) index += 1;
+    expect(index, 'a doctor who can be booked by video').toBeLessThan(cards.length);
+    await listing.cards.nth(index).getByRole('link', { name: /^book video call$/i }).filter({ visible: true }).click();
     await page.waitForURL(/\/callcenter|\/online-consultation\/request/, { timeout: 30_000 });
     await skipIfBlocked(page, null);
-    info.annotations.push({ type: 'booking_page', description: new URL(page.url()).pathname });
-    await expect(page.locator('#book_now').or(page.getByRole('radio', { checked: true })).first(), 'the booking form is shown').toBeVisible({ timeout: 20_000 });
+    info.annotations.push({ type: 'booking_page', description: `${cards[index].name}: ${new URL(page.url()).pathname}` });
+    const oldForm = page.locator('#book_now');
+    const newForm = page.getByRole('radio', { checked: true });
+    await expect(oldForm.or(newForm).first(), 'the booking form is shown').toBeVisible({ timeout: 20_000 });
+    if (await oldForm.count()) await expect(oldForm, 'it opens on video').toHaveValue(/video consultation/i);
+    else await expect(newForm.first(), 'it opens on video').toContainText(/video consultation/i);
   });
 }
 
