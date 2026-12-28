@@ -217,8 +217,10 @@ test('new site: video consultation reaches the payment step (daily: up to the Bo
   await booking.chooseTomorrow();
   const time = await booking.chooseLastTime();
   info.annotations.push({ type: 'slot', description: `video · tomorrow ${time} · Rs ${fee}` });
-  await expect(booking.summary, 'the summary line names video consultation').toContainText(/video consultation/i);
-  if (fee) await expect.soft(booking.summary, `the summary shows the video fee (Rs ${fee})`).toContainText(new RegExp(`Rs\\.?\\s?${fee.toLocaleString('en-US')}\\b`));
+  const hasSummary = (await booking.summary.count()) > 0; // the newer version of the form has none
+  info.annotations.push({ type: 'summary_line', description: hasSummary ? 'shown' : 'not on this version of the form' });
+  if (hasSummary) await expect(booking.summary, 'the summary line names video consultation').toContainText(/video consultation/i);
+  if (hasSummary && fee) await expect.soft(booking.summary, `the summary shows the video fee (Rs ${fee})`).toContainText(new RegExp(`Rs\\.?\\s?${fee.toLocaleString('en-US')}\\b`));
   await booking.fillDetails(PHONE_10, PATIENT, 'video');
 
   if (!MANUAL) {

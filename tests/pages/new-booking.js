@@ -1,5 +1,7 @@
 // Page object: the NEW (Next.js) booking box on a doctor profile.
 // Steps: 1 clinic → 2 day → 3 time → patient details → "Book Appointment" → OTP screen.
+// A newer version ("Choose a consultation", seen on the Unaiza Nisar test profile on 28 Dec 2026) has the
+// same steps, but its button says "Send verification code" and it has no summary line.
 // If the site changes, fix the selectors here once; the tests stay the same.
 const { expect } = require('@playwright/test');
 const { setValue } = require('../guard');
@@ -9,8 +11,8 @@ class NewBookingPage {
     this.page = page;
     this.dayButtons = page.getByRole('button', { name: /\d+\s+slots?/i });
     this.timeButtons = page.getByRole('button', { name: /^\d{1,2}:\d{2}\s?(AM|PM)$/i });
-    this.submit = page.locator('form button[type=submit]').filter({ hasText: /book appointment/i });
-    this.submitVideo = page.locator('form button[type=submit]').filter({ hasText: /book video consultation/i });
+    this.submit = page.locator('form button[type=submit]').filter({ hasText: /book appointment|send verification code/i });
+    this.submitVideo = page.locator('form button[type=submit]').filter({ hasText: /book video consultation|send verification code/i });
     this.summary = page.locator('p').filter({ hasText: /·.*Rs\.?\s?[\d,]+/ }).first();
     this.otpInput = page.locator('input[autocomplete="one-time-code"]');
     this.verify = page.getByRole('button', { name: /verify and book/i });
@@ -53,7 +55,8 @@ class NewBookingPage {
 
   async fillDetails(phone10, patient, kind = 'clinic') {
     await setValue(this.page, 'input[type=tel]', phone10);
-    await setValue(this.page, 'input[placeholder="Add Patient Name"]', patient);
+    const named = 'form input[placeholder="Add Patient Name"]'; // the newer version's name field has no placeholder
+    await setValue(this.page, (await this.page.locator(named).count()) ? named : 'form input[type=text]', patient);
     const button = kind === 'video' ? this.submitVideo : this.submit;
     await expect(button, 'the Book button is enabled once phone and name are filled').toBeEnabled();
   }
