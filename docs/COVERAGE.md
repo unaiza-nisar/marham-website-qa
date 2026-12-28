@@ -3,6 +3,9 @@
 Updated 16 Dec 2026. ✅ automated daily · 🟡 partly or manual · ❌ not automated yet.
 When you add or change a test, update this list so anyone can answer "is X covered?" in one look.
 
+"Flaky" in the results means a check failed on the site once and passed on the retry. Since 28 Dec 2026 a
+check whose failed try was only Cloudflare's security page counts as its last try (passed or not run).
+
 ## By page: what runs on each one
 | Page | Loads + SEO tags + size | Screens | Speed (phone) | GA4 | Patient actions | Broken links |
 |---|---|---|---|---|---|---|
