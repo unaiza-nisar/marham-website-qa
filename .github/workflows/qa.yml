@@ -29,6 +29,7 @@ on:
           - profiles          # the 19 profiles in the 50/50 test, both versions (read-only)
           - split             # the 4-specialty 50/50 listing split: each group gets its own site (T1)
           - sections          # hospitals, Health Hub, forum, labs, medicines: page rules over HTTP (read-only)
+          - hospitals         # hospital pages, old and new site: specialty links, Load More, Book up to the booking form (never sent)
           - labs              # lab tests: search, filters, Add, home-collection form (never confirms)
           - medicines         # medicine search, medicine page, order form errors (never submits)
           - smoke

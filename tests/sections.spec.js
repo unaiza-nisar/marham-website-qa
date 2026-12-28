@@ -9,6 +9,7 @@
 // - labs: the lab page offers a way to book
 const { test, expect } = require('@playwright/test');
 const { politeGet } = require('./guard');
+const { SPLIT_HOSPITAL, SPLIT_HOSPITAL_COOKIE, OLD_HOSPITAL } = require('./urls');
 
 const SITE = 'https://www.marham.pk';
 // Threads with many doctor answers (10 Dec 2026). If one is removed, replace it with another
@@ -62,6 +63,37 @@ test('hospitals: city page and a hospital page', async ({ request }, info) => {
   if (short.length) info.annotations.push({ type: 'short_links', description: short.join(' | ').slice(0, 300) });
   expect.soft(short, 'map and other links go straight to the site, no short links (L-O2)').toEqual([]);
 });
+
+// The specialty links are the only filter on a hospital page (28 Dec 2026). On 15 Dec two of them,
+// linked from the Lahore dermatologist listing, answered 404 (F14).
+for (const { label, path, cookie } of [
+  { label: 'Taj Karachi, new site', path: SPLIT_HOSPITAL, cookie: `${SPLIT_HOSPITAL_COOKIE}=new` },
+  { label: 'Taj Karachi, old site', path: SPLIT_HOSPITAL, cookie: `${SPLIT_HOSPITAL_COOKIE}=legacy` },
+  { label: 'KRL Islamabad', path: OLD_HOSPITAL, cookie: '' },
+]) {
+  test(`hospitals: every specialty link opens a page with doctors: ${label}`, async ({ request }, info) => {
+    test.setTimeout(4 * 60_000);
+    const get = (url) => politeGet(request, url, cookie ? { headers: { cookie } } : {});
+    const res = await get(path);
+    expect(res.status(), `${path} loads`).toBe(200);
+    const linkRe = new RegExp(`href="(?:${SITE})?(${path}/[a-z0-9-]+)"`, 'g');
+    const links = [...new Set([...withoutScripts(await res.text()).matchAll(linkRe)].map((m) => m[1]))];
+    expect(links.length, 'the hospital page links to its specialties').toBeGreaterThan(0);
+    const broken = [];
+    const empty = [];
+    for (const link of links) {
+      const page = await get(link);
+      const slug = link.split('/').pop();
+      if (page.status() !== 200) { broken.push(`${slug}: ${page.status()}`); continue; }
+      const heading = h1s(await page.text())[0] || '';
+      // The heading starts with the number of doctors: "1 Cardiologist in Taj Medical Complex, Karachi".
+      if (!/^[1-9]/.test(heading)) empty.push(`${slug}: "${heading}"`);
+    }
+    info.annotations.push({ type: 'specialty_links', description: `${links.length} checked; broken: ${broken.join(', ') || 'none'}; no doctors: ${empty.join(', ') || 'none'}` });
+    expect.soft(broken, 'every specialty link works').toEqual([]);
+    expect.soft(empty, 'every specialty page has doctors').toEqual([]);
+  });
+}
 
 test('Health Hub: home and a post', async ({ request }, info) => {
   test.setTimeout(3 * 60_000);
