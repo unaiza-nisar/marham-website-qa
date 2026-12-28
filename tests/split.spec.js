@@ -1,5 +1,7 @@
 // The 50/50 listing split (T1): pulmonologist, neuro physician, ENT and neurosurgeon listings in
-// Lahore, Karachi, Islamabad and Rawalpindi, live since 19 Nov 2026. Each visitor is put in
+// Lahore, Karachi, Islamabad and Rawalpindi, from 19 Nov to 28 Dec 2026. All 16 are now 100% new, so
+// the test checks that nobody gets the old page, not even a visitor with the old legacy cookie.
+// How the split worked: each visitor was put in
 // "new" or "legacy" (header x-ab-variant, cookie ab_list-<city>-<specialty>, path = the listing
 // folder, so the doctor profiles and booking pages under it follow the same group).
 // HTTP only, read-only. Checked by hand on 10 Dec 2026 (qa/2026-12-10.md in SeoOptimization).
@@ -37,9 +39,9 @@ async function getAsNewVisitor(baseURL, path, headers = {}) {
 const CITY_CODE = { lahore: 'lhr', karachi: 'khi', islamabad: 'isl', rawalpindi: 'rwp' };
 const SPECIALTIES = ['pulmonologist', 'neuro-physician', 'ent-specialist', 'neuro-surgeon'];
 const MODE = {}; // 'city/specialty' -> 'split' | 'new'
-for (const city of Object.keys(CITY_CODE)) for (const s of SPECIALTIES) MODE[`${city}/${s}`] = 'split';
+for (const city of Object.keys(CITY_CODE)) for (const s of SPECIALTIES) MODE[`${city}/${s}`] = 'new';
 
-const FRESH_VISITS = 10; // fresh visits per page; with a true 50/50, one version missing from all 10 happens 0.2% of the time
+const FRESH_VISITS = Object.values(MODE).includes('split') ? 10 : 3; // fresh visits per page; with a true 50/50, one version missing from all 10 happens 0.2% of the time
 const GOOGLEBOT = 'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
 
 const variantOf = (res) => (res.headers()['x-ab-variant'] || '').trim().toLowerCase() || 'none';
@@ -54,7 +56,7 @@ for (const [key, mode] of Object.entries(MODE)) {
   const path = `/doctors/${key}`;
   const cookieName = `ab_list-${CITY_CODE[city]}-${specialty}`;
 
-  test(`50/50 split: ${path}`, async ({ baseURL }, info) => {
+  test(`${mode === 'new' ? 'new site for everyone' : '50/50 split'}: ${path}`, async ({ baseURL }, info) => {
     test.setTimeout(5 * 60_000);
     info.annotations.push({ type: 'mode', description: mode });
 
@@ -69,20 +71,23 @@ for (const [key, mode] of Object.entries(MODE)) {
     if (mode === 'split') {
       expect.soft(served.legacy.header, 'legacy group: header says legacy').toBe('legacy');
       expect.soft(served.legacy.stack, 'legacy group: gets the old (PHP) page').toBe('legacy');
+    } else {
+      expect.soft(served.legacy.stack, 'a visitor with the old legacy cookie gets the new site too').toBe('new');
     }
     expect.soft(served.new.stack, 'new group: gets the new site').toBe('new');
 
     // 2. Fresh visitors (no cookie).
     const seen = { new: 0, legacy: 0, none: 0 };
     for (let i = 0; i < FRESH_VISITS; i++) {
-      const v = (await getAsNewVisitor(baseURL, path)).header;
+      const r = await getAsNewVisitor(baseURL, path);
+      const v = mode === 'split' ? r.header : stackOf(r.html); // the group header is gone once the split stops
       seen[v in seen ? v : 'none'] += 1;
     }
-    info.annotations.push({ type: 'fresh_visits', description: `new ${seen.new}, legacy ${seen.legacy}, no header ${seen.none} (of ${FRESH_VISITS})` });
+    info.annotations.push({ type: 'fresh_visits', description: `new ${seen.new}, legacy ${seen.legacy}, unknown ${seen.none} (of ${FRESH_VISITS})` });
     if (mode === 'split') {
       expect.soft(seen.new > 0 && seen.legacy > 0, 'fresh visitors get both versions (split still running)').toBe(true);
     } else {
-      expect(seen.legacy, 'page is 100% new: no visitor gets the old page').toBe(0);
+      expect(seen.new, 'page is 100% new: every visitor gets the new site').toBe(FRESH_VISITS);
     }
 
     // 3. Googlebot.

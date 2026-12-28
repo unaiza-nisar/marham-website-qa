@@ -10,7 +10,7 @@ const { AB_PROFILES } = require('./urls');
 const PAGES = [
   { name: '/', path: '/', max: 150 }, // title kept as before: "links on / all work"
   { name: 'Lahore pediatrician listing', path: '/doctors/lahore/pediatrician', max: 100 },
-  { name: 'a 50/50 doctor profile', path: AB_PROFILES[0], max: 100 },
+  { name: 'a doctor profile', path: AB_PROFILES[0], max: 100 },
   { name: 'labs', path: '/labs', max: 100 },
   { name: 'medicines', path: '/medicines', max: 100 },
   { name: 'surgeries', path: '/surgeries', max: 100 },

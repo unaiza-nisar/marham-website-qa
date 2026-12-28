@@ -15,7 +15,8 @@ const KEY_PAGES = [
   '/surgeries',
 ];
 
-// The 19 doctor profiles under 50/50 testing.
+// 19 busy doctor profiles. They were in the 50/50 test until 28 Dec 2026, when it was stopped for
+// listings and profiles: every visitor now gets one site, whatever the old ab_… cookie says.
 const AB_PROFILES = [
   '/doctors/lahore/dermatologist/dr-umer-mushtaq',
   '/doctors/lahore/dermatologist/dr-aisha-ahmad',
@@ -38,14 +39,23 @@ const AB_PROFILES = [
   '/doctors/lahore/gynecologist/assoc-prof-dr-misbah-malik',
 ];
 
+// Dermatology, Gynecology, Psychiatry, Orthopedic Surgery and Psychology are still on the old site
+// (28 Dec 2026); the other specialties are on the new one. When one of them moves, take it out here.
+const OLD_SITE_SPECIALTIES = ['dermatologist', 'gynecologist', 'psychiatrist', 'orthopedic-surgeon', 'psychologist'];
+// Profiles on the new site although their specialty is not (seen on 28 Dec 2026).
+const NEW_SITE_EXCEPTIONS = ['/doctors/lahore/dermatologist/dr-aisha-ahmad'];
+const siteOf = (path) => (path.split('/').some((p) => OLD_SITE_SPECIALTIES.includes(p)) && !NEW_SITE_EXCEPTIONS.includes(path) ? 'legacy' : 'new');
+
 // Only these profiles may be used for booking-flow tests. Never a real doctor.
-// Where they live (checked on the live site, 16 Dec 2026):
-//  - Ehsan Bhatti: Dermatology, in the 50/50 test (cookie ab_ehsan-test=new|legacy; old site by default).
+// Where they live (checked on the live site, 28 Dec 2026):
+//  - Ehsan Bhatti: Dermatology, old site only since the 50/50 test stopped on 28 Dec. His address is now
+//    dr-ehsan-…; the earlier prof-dr-ehsan-… profile redirects to it, but its /callcenter page goes to
+//    the Dermatology listing.
 //  - Unaiza Nisar: moved to Pediatrics on 15 Dec (the old psychiatrist address redirects here with 301).
 //    Pediatrics is fully on the new site, so this profile and its booking page are new-site only.
 //  - Momina: Psychiatry, old site only.
 const TEST_PROFILES = [
-  '/doctors/lahore/dermatologist/prof-dr-ehsan-bhatti-testing-account',
+  '/doctors/lahore/dermatologist/dr-ehsan-bhatti-testing-account',
   '/doctors/lahore/pediatrician/dr-unaiza-nisar-testing-account',
   '/doctors/lahore/psychiatrist/dr-momina-testing',
 ];
@@ -61,4 +71,4 @@ const EXPECT_NEW_STACK = [
   '/surgeries',
 ];
 
-module.exports = { KEY_PAGES, AB_PROFILES, TEST_PROFILES, EXPECT_NEW_STACK };
+module.exports = { KEY_PAGES, AB_PROFILES, TEST_PROFILES, EXPECT_NEW_STACK, siteOf };

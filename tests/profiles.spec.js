@@ -1,36 +1,35 @@
-// The 19 doctor profiles in the 50/50 test, each opened as the NEW and as the LEGACY version
-// (forced with the profile's own cookie, ab_<doctor-slug>=new|legacy), at phone size.
+// 19 busy doctor profiles, at phone size, each on the site it should be on (siteOf() in urls.js).
+// Until 28 Dec 2026 they were in the 50/50 test and each was opened as both versions.
 // Real doctors: read-only. It taps Book and checks the booking step, but never types a phone
 // number or a name and never submits.
-// Per profile and version it checks:
-//   1. the version served is the one asked for (x-ab-variant header);
+// Per profile it checks:
+//   1. it is served by the site its specialty is on;
 //   2. "Book Appointment" (or "Book Video Call" for video-only doctors) is on the first screen;
 //   3. after tapping it: days and times are offered, the patient-details step is there, and the
 //      fee on the booking step is one of the fees shown on the profile.
 // Mapped on 4 Dec 2026. One profile (Atiq ur Rehman) redirects to an old video-consultation
-// page in both versions, so it is skipped with a note.
+// page, so it is skipped with a note.
 const { test, expect } = require('./fixtures');
 const { captureAndSilenceBeacons } = require('./ga4');
-const { skipIfBlocked, topVisible } = require('./guard');
+const { skipIfBlocked, topVisible, sleep } = require('./guard');
 const { markBug } = require('./mark');
-const { AB_PROFILES } = require('./urls');
+const { AB_PROFILES, siteOf } = require('./urls');
+const { isNewStack } = require('./html');
 const { OldBookingPage } = require('./pages/old-booking');
 
 test.describe.configure({ mode: 'parallel' });
 
 const FEE_RE = /Rs\.?\s?([\d,]{2,})/g;
 const feesIn = (text) => [...new Set([...String(text).matchAll(FEE_RE)].map((m) => Number(m[1].replace(/,/g, ''))))];
-const cookieFor = (path) => `ab_${path.split('/').pop().replace(/^(asst-prof-dr|assoc-prof-dr|prof-dr|dr)-/, '')}`;
 const slug = (path) => path.split('/').pop();
 
 const bookButton = (page, name) => page.getByRole('link', { name }).or(page.getByRole('button', { name }));
 
 for (const path of AB_PROFILES) {
-  for (const version of ['new', 'legacy']) {
-    test(`50/50 profile ${slug(path)} (${version}): Book on the first screen, booking step works`, async ({ page, context, baseURL }, info) => {
+  for (const version of [siteOf(path)]) {
+    test(`profile ${slug(path)} (${version}): Book on the first screen, booking step works`, async ({ page }, info) => {
+      await sleep(8000); // without a pause Cloudflare blocked 18 of the 19 (28 Dec 2026)
       await captureAndSilenceBeacons(page);
-      const host = new URL(baseURL).hostname;
-      await context.addCookies([{ name: cookieFor(path), value: version, domain: host, path: '/' }]);
       const res = await page.goto(path, { waitUntil: 'domcontentloaded' });
       await skipIfBlocked(page, res);
 
@@ -38,11 +37,11 @@ for (const path of AB_PROFILES) {
       const landed = new URL(page.url()).pathname;
       if (landed !== path) {
         info.annotations.push({ type: 'redirected', description: `${path} → ${landed}` });
-        test.skip(true, `The profile redirects to ${landed}, so it is not in the 50/50 test (both versions)`);
+        test.skip(true, `The profile redirects to ${landed}, so there is no profile to check here`);
       }
-      const served = res && res.headers()['x-ab-variant'];
-      info.annotations.push({ type: 'served', description: String(served) });
-      expect(served, `the ${version} version is served when asked for`).toBe(version);
+      const served = isNewStack(await res.text()) ? 'new' : 'legacy';
+      info.annotations.push({ type: 'served', description: served });
+      expect(served, `the profile is on the ${version === 'new' ? 'new' : 'old'} site`).toBe(version);
       await expect(page.locator('h1').first(), 'the doctor’s name is the heading').toBeVisible();
       const profileFees = feesIn(await page.locator('body').innerText());
       info.annotations.push({ type: 'profile_fees', description: profileFees.join(', ') || 'none' });
