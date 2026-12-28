@@ -1,6 +1,7 @@
 // Turn Playwright's JSON report into a small, stable file the QA agent reads:
 // results/qa-results.json = { run_at, sha, report_url, counts, tests: [...], screens: [...] }
-// Each test: { file, project, title, status, error, annotations, bug_screenshots: [{file, note}], has_video, has_trace, duration_ms }
+// Each test: { file, project, title, status, error, first_error, annotations, bug_screenshots: [{file, note}], has_video, has_trace, duration_ms }
+// first_error is set on flaky tests only: why the first try failed (the retry has no error to show).
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -21,6 +22,7 @@ function walk(suite, file) {
         status = 'not_run';
         annotations.push({ type: 'skip', description: 'Cloudflare showed its security page during the check: test problem, not a site result' });
       }
+      const firstFail = status === 'flaky' ? t.results.find((r) => r.error) : null;
       const bug_screenshots = annotations.filter((a) => a.type === 'bug_screenshot').map((a) => {
         const [file, ...note] = String(a.description).split(' :: ');
         return { file, note: note.join(' :: ') };
@@ -29,6 +31,7 @@ function walk(suite, file) {
       tests.push({
         file: spec.file || file, project: t.projectName, title: spec.title, status,
         error: status === 'not_run' ? null : (last.error ? strip(last.error.message).slice(0, 600) : null),
+        ...(status === 'flaky' ? { first_error: firstFail ? strip(firstFail.error.message).slice(0, 600) : null } : {}),
         annotations: annotations.filter((a) => a.type !== 'bug_screenshot'),
         bug_screenshots,
         has_video: att.some((a) => a.name === 'video'),
@@ -87,6 +90,11 @@ if (process.env.GITHUB_STEP_SUMMARY) {
   if (failed.length) {
     lines.push('', '### Failed', '', '| Test | Why |', '|---|---|');
     for (const t of failed) lines.push(`| ${esc(t.title)} (${t.project}) | ${firstLine(t.error)} |`);
+  }
+  const flaky = tests.filter((t) => t.status === 'flaky');
+  if (flaky.length) {
+    lines.push('', '### Flaky (failed first, not on the retry)', '', '| Test | Why the first try failed |', '|---|---|');
+    for (const t of flaky) lines.push(`| ${esc(t.title)} (${t.project}) | ${firstLine(t.first_error)} |`);
   }
   const skipped = tests.filter((t) => t.status === 'not_run');
   if (skipped.length) {
