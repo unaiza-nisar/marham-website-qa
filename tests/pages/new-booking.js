@@ -16,12 +16,6 @@ class NewBookingPage {
     this.verify = page.getByRole('button', { name: /verify and book/i });
   }
 
-  // Profiles in the 50/50 split pick a version by cookie (ab_<experiment>=new|legacy).
-  static async forceNewSite(context, baseURL, cookieName) {
-    const host = new URL(baseURL).hostname;
-    await context.addCookies([{ name: cookieName, value: 'new', domain: host, path: '/' }]);
-  }
-
   // First in-clinic location (not the video card). Returns its text and fee.
   async chooseFirstClinic() {
     // Since early Dec 2026 the locations are a radio group ("Select hospital or clinic"); before

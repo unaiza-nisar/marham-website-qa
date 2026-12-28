@@ -5,11 +5,11 @@
 // Daily (GitHub, nobody watching):
 //   1. Old site, in-clinic: books on the Momina test profile and checks the thank-you page.
 //      (The old booking page does not ask for an OTP today; the test records whether it does.)
-//   2. New site, in-clinic: Ehsan Bhatti test profile, forced to the new site with the 50/50 cookie.
+//   2. New site, in-clinic: Unaiza Nisar test profile (Pediatrics, new site only).
 //      Goes up to the OTP screen and stops (the OTP goes to WhatsApp; nobody can type it).
 //   3. Video consultation (old site): Momina test profile, up to the card payment page (XPay).
 //      It never types card details and never pays.
-//   4. New site, video consultation: Ehsan Bhatti test profile. Stops just before "Book Video
+//   4. New site, video consultation: Unaiza Nisar test profile. Stops just before "Book Video
 //      Consultation" (no WhatsApp code is sent on the daily run).
 // Manual (MANUAL_OTP=1, run on a laptop with --headed): test 2 waits for you to type the OTP
 // in the browser window, then checks the booking is confirmed. Test 4 submits, waits for the OTP,
@@ -38,15 +38,16 @@ const PHONE_10 = RAW_PHONE.slice(-10);              // 3xxxxxxxxx, for the new s
 const PHONE_LOCAL = PHONE_10 ? `0${PHONE_10}` : ''; // 03xxxxxxxxx, for the old site
 const MANUAL = process.env.MANUAL_OTP === '1';
 const PATIENT = 'QA TEST';
-const BASE_URL = process.env.BASE_URL || 'https://www.marham.pk';
 
 // The old-site tests need a profile the old site serves. Until 15 Dec this was the Unaiza Nisar test
 // profile; it then moved to Pediatrics, which is new-site only, so the old booking page never opened
 // (the 15 Dec night run timed out). Momina's profile is old-site only (checked 16 Dec 2026).
 const OLD_PROFILE = '/doctors/lahore/psychiatrist/dr-momina-testing';
 const OLD_DOCTOR = 'Dr. Momina Testing';
-const NEW_PROFILE = '/doctors/lahore/dermatologist/prof-dr-ehsan-bhatti-testing-account';
-const NEW_PROFILE_COOKIE = 'ab_ehsan-test'; // this profile's 50/50 split cookie
+// The new-site tests used the Ehsan Bhatti test profile with its 50/50 cookie until 28 Dec 2026. That test
+// was stopped and Dermatology is on the old site, so they use the profile that is always on the new site.
+const NEW_PROFILE = '/doctors/lahore/pediatrician/dr-unaiza-nisar-testing-account';
+const NEW_DOCTOR = 'Dr. Unaiza Nisar (Testing Account)';
 
 test.skip(!/^3\d{9}$/.test(PHONE_10), 'QA_PHONE secret is not set (or not a Pakistani mobile number)');
 
@@ -57,9 +58,12 @@ const recordEvents = (info, events) => info.annotations.push({
 
 // If a test profile moves to the new site (as Unaiza Nisar's did on 15 Dec), the old-site tests
 // would time out looking for the old form. Say so plainly instead.
+const onNewSite = (page) => page.evaluate(() => !!document.querySelector('script[src*="/_next/"]') || !!window.__next_f);
+async function expectNewSite(page) {
+  expect(await onNewSite(page), `${NEW_PROFILE} is served by the new site`).toBe(true);
+}
 async function expectOldSite(page) {
-  const isNew = await page.evaluate(() => !!document.querySelector('script[src*="/_next/"]') || !!window.__next_f);
-  expect(isNew, `${OLD_PROFILE} is now served by the new site: pick another old-site test profile for OLD_PROFILE`).toBe(false);
+  expect(await onNewSite(page), `${OLD_PROFILE} is now served by the new site: pick another old-site test profile for OLD_PROFILE`).toBe(false);
 }
 
 // GA4 events the new booking box sends on the OTP step (since the new site went live, 20 Oct 2026):
@@ -123,16 +127,13 @@ test('old site: in-clinic booking completes on the Momina test profile', async (
   recordEvents(info, events);
 });
 
-test('new site: in-clinic booking reaches the OTP step (manual run: completes) on the Ehsan Bhatti test profile', async ({ page, context }, info) => {
+test('new site: in-clinic booking reaches the OTP step (manual run: completes) on the Unaiza Nisar test profile', async ({ page }, info) => {
   if (MANUAL) test.setTimeout(300_000);
   const events = await captureAndSilenceBeacons(page);
   const booking = new NewBookingPage(page);
-  await NewBookingPage.forceNewSite(context, BASE_URL, NEW_PROFILE_COOKIE);
   const res = await page.goto(NEW_PROFILE, { waitUntil: 'domcontentloaded' });
   await skipIfBlocked(page, res);
-  const variant = res && res.headers()['x-ab-variant'];
-  info.annotations.push({ type: 'ab_variant', description: String(variant) });
-  expect(variant, 'the 50/50 cookie serves the new site').toBe('new');
+  await expectNewSite(page);
 
   const clinic = await booking.chooseFirstClinic();
   await booking.chooseTomorrow();
@@ -140,7 +141,7 @@ test('new site: in-clinic booking reaches the OTP step (manual run: completes) o
   info.annotations.push({ type: 'slot', description: `${clinic.text.slice(0, 40)} · tomorrow ${time}` });
   await booking.fillDetails(PHONE_10, PATIENT);
   await booking.submitAndExpectOtp().catch(async (e) => {
-    await skipIfBookingLimit(page, 'Prof. Dr. Ehsan Bhatti (Testing Account)');
+    await skipIfBookingLimit(page, NEW_DOCTOR);
     throw e;
   });
 
@@ -158,7 +159,7 @@ test('new site: in-clinic booking reaches the OTP step (manual run: completes) o
   }
   console.log('\n>>> Type the 4-digit OTP from WhatsApp in the browser window and tap "Verify and book". Waiting up to 4 minutes...\n');
   await page.waitForURL(THANKS, { timeout: 240_000 }).catch(async (e) => {
-    await skipIfBookingLimit(page, 'Prof. Dr. Ehsan Bhatti (Testing Account)');
+    await skipIfBookingLimit(page, NEW_DOCTOR);
     throw e;
   });
   const thanks = new ThanksPage(page);
@@ -204,14 +205,13 @@ test('video consultation: booking reaches the card payment page with the right a
   recordEvents(info, events);
 });
 
-test('new site: video consultation reaches the payment step (daily: up to the Book button; manual: after the OTP)', async ({ page, context }, info) => {
+test('new site: video consultation reaches the payment step (daily: up to the Book button; manual: after the OTP)', async ({ page }, info) => {
   if (MANUAL) test.setTimeout(300_000);
   const events = await captureAndSilenceBeacons(page);
   const booking = new NewBookingPage(page);
-  await NewBookingPage.forceNewSite(context, BASE_URL, NEW_PROFILE_COOKIE);
   const res = await page.goto(NEW_PROFILE, { waitUntil: 'domcontentloaded' });
   await skipIfBlocked(page, res);
-  expect(res && res.headers()['x-ab-variant'], 'the 50/50 cookie serves the new site').toBe('new');
+  await expectNewSite(page);
 
   const { fee } = await booking.chooseVideo();
   await booking.chooseTomorrow();
@@ -227,14 +227,14 @@ test('new site: video consultation reaches the payment step (daily: up to the Bo
     return;
   }
   await booking.submitAndExpectOtp('video').catch(async (e) => {
-    await skipIfBookingLimit(page, 'Prof. Dr. Ehsan Bhatti (Testing Account), video');
+    await skipIfBookingLimit(page, `${NEW_DOCTOR}, video`);
     throw e;
   });
   console.log('\n>>> Type the 4-digit OTP from WhatsApp in the browser window and tap the verify button. Waiting up to 4 minutes...\n');
   // After the OTP the site should move to a payment step. Wait for the page to change.
   const start = page.url();
   await page.waitForURL((u) => u.href !== start && !/#/.test(u.href.replace(start, '')), { timeout: 240_000 }).catch(async (e) => {
-    await skipIfBookingLimit(page, 'Prof. Dr. Ehsan Bhatti (Testing Account), video');
+    await skipIfBookingLimit(page, `${NEW_DOCTOR}, video`);
     throw e;
   });
   await page.waitForLoadState('domcontentloaded');
