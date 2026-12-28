@@ -21,6 +21,17 @@ function walk(suite, file) {
         status = 'not_run';
         annotations.push({ type: 'skip', description: 'Cloudflare showed its security page during the check: test problem, not a site result' });
       }
+      // "Flaky" that was only Cloudflare: every failed try ended on the security page (blocked_midtest) and
+      // the last try was fine. Report what the last try showed, and keep a note. A try that failed on the
+      // site itself stays "flaky", because it can be a real problem.
+      if (status === 'flaky') {
+        const failedTries = t.results.filter((r) => r.status === 'failed' || r.status === 'timedOut');
+        const wasBlocked = (r) => (r.annotations || []).some((a) => a.type === 'blocked_midtest');
+        if (failedTries.length && failedTries.every(wasBlocked) && ['passed', 'skipped'].includes(last.status)) {
+          status = last.status === 'passed' ? 'pass' : 'not_run';
+          annotations.push({ type: 'blocked_first_try', description: 'Cloudflare showed its security page on an earlier try: test problem, not a site result' });
+        }
+      }
       const bug_screenshots = annotations.filter((a) => a.type === 'bug_screenshot').map((a) => {
         const [file, ...note] = String(a.description).split(' :: ');
         return { file, note: note.join(' :: ') };
