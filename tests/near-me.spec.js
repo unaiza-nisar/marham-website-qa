@@ -39,11 +39,14 @@ test('near me, new site: shows nearby doctors in the city, and turning it off br
   expect(request.postData(), 'the phone’s position is used').toContain(`${LAHORE.latitude},${LAHORE.longitude}`);
   await session.unlessRefused(() => expect(page.getByText(/nearest to your location/i), 'the page says the nearest clinics come first').toBeVisible());
   await expect(nearMe).toHaveAttribute('aria-pressed', 'true');
+  const answer = await request.response().catch(() => null);
+  info.annotations.push({ type: 'near_me_answer', description: String(answer ? answer.status() : 'none') });
+  // The message appears before the doctors do, so wait for the list itself.
+  await session.unlessRefused(() => expect.poll(async () => names(await listing.readCards()), { message: 'the list changes', timeout: 20_000 }).not.toEqual(before));
   await listing.settle();
   const cards = await listing.readCards();
   info.annotations.push({ type: 'near_me', description: names(cards).join(', ') });
   expect(cards.length, 'doctors are listed').toBeGreaterThan(0);
-  expect(names(cards), 'the list changes').not.toEqual(before);
   const cardTexts = await listing.cards.evaluateAll((cs) => cs.map((c) => c.textContent.replace(/\s+/g, ' ')));
   expect.soft(cardTexts.filter((t) => !/lahore/i.test(t)), 'every doctor has a clinic in Lahore').toEqual([]);
 
