@@ -56,7 +56,7 @@ class NewBookingPage {
   async fillDetails(phone10, patient, kind = 'clinic') {
     await setValue(this.page, 'input[type=tel]', phone10);
     const named = 'form input[placeholder="Add Patient Name"]'; // the newer version's name field has no placeholder
-    await setValue(this.page, (await this.page.locator(named).count()) ? named : 'form input[type=text]', patient);
+    await setValue(this.page, (await this.page.locator(named).count()) ? named : 'form input:not([type=tel]):not([type=hidden]):not([type=checkbox])', patient);
     const button = kind === 'video' ? this.submitVideo : this.submit;
     await expect(button, 'the Book button is enabled once phone and name are filled').toBeEnabled();
   }
