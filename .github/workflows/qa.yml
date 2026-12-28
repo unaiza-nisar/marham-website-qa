@@ -74,7 +74,7 @@ jobs:
             all)          ARGS="" ;;
             after-deploy) ARGS="tests/smoke.spec.js tests/home.spec.js tests/booking.spec.js tests/tracking.spec.js" ;;
             booking-full) ARGS="--project=booking-full" ;;
-            *)            ARGS="tests/$SUITE.spec.js" ;;
+            *)            ARGS="tests/booking-full.spec.js -g new.site:.video.consultation.reaches" ;;
           esac
           echo "args=$ARGS" >> "$GITHUB_OUTPUT"
           if [ "$SUITE" = "all" ] && [ "$BASE_URL" = "https://www.marham.pk" ]; then

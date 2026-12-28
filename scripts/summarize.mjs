@@ -101,3 +101,8 @@ if (process.env.GITHUB_STEP_SUMMARY) {
   lines.push('', `Full report: download **qa-report-${process.env.SUITE || 'all'}** under Artifacts below${out.report_url && process.env.SUITE === 'all' ? `, or ${out.report_url}` : ''}.`);
   fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
 }
+
+;(await import('node:fs')).default && (() => {})();
+const __r = JSON.parse((await import('node:fs')).readFileSync('results/results.json','utf8'));
+const __w = (s) => { for (const x of s.specs||[]) for (const t of x.tests) { const r = t.results.at(-1); console.log('A', t.projectName, r.status, x.title); for (const a of (r.annotations||t.annotations)) console.log('A    ', a.type, '::', String(a.description).slice(0,700)); } for (const c of s.suites||[]) __w(c); };
+__r.suites.forEach(__w);
