@@ -84,11 +84,13 @@ test('services: a search with no match tells the patient', async ({ page }) => {
 });
 
 // ---- The doctors on a disease page and a service page ----
-// A booking link that sends the patient back to the doctor's profile is a dead end: that doctor has no
-// online booking there, only a phone number (28 Dec 2026: the first doctor on /all-services/braces).
+// Book leads to a booking page, or to a video doctor's /online-consultation/… profile, which has the
+// booking form (#book_now) on it. A profile without that form is a dead end: the patient can only call
+// (28 Dec 2026: the first doctor on /all-services/braces).
 async function opensBooking(request, href) {
   const res = await politeGet(request, href.split('#')[0]);
-  return res.status() === 200 && /\/callcenter$|\/online-consultation\/request$/.test(new URL(res.url()).pathname);
+  if (res.status() !== 200) return false;
+  return /\/callcenter$|\/online-consultation\/request$/.test(new URL(res.url()).pathname) || /id=["']book_now["']/.test(await res.text());
 }
 
 for (const path of ['/diseases/vertigo', '/all-services/braces']) {
@@ -145,12 +147,14 @@ for (const path of ['/diseases/vertigo', '/all-services/braces']) {
     while (index < cards.length && !(video(cards[index]) && await opensBooking(request, video(cards[index]).href))) index += 1;
     expect(index, 'a doctor who can be booked by video').toBeLessThan(cards.length);
     await listing.cards.nth(index).getByRole('link', { name: /^book video call$/i }).filter({ visible: true }).click();
-    await page.waitForURL(/\/callcenter|\/online-consultation\/request/, { timeout: 30_000 });
+    await page.waitForURL(/\/callcenter|\/online-consultation\//, { timeout: 30_000 });
     await skipIfBlocked(page, null);
     info.annotations.push({ type: 'booking_page', description: `${cards[index].name}: ${new URL(page.url()).pathname}` });
     const oldForm = page.locator('#book_now');
     const newForm = page.getByRole('radio', { checked: true });
     await expect(oldForm.or(newForm).first(), 'the booking form is shown').toBeVisible({ timeout: 20_000 });
+    // A video doctor's own profile offers nothing but video, so there is no choice to check there.
+    if (/\/online-consultation\/(?!request)/.test(page.url())) return;
     if (await oldForm.count()) await expect(oldForm, 'it opens on video').toHaveValue(/video consultation/i);
     else await expect(newForm.first(), 'it opens on video').toContainText(/video consultation/i);
   });
