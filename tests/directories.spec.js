@@ -136,7 +136,8 @@ for (const path of ['/diseases/vertigo', '/all-services/braces']) {
     await listing.expectLoaded();
     await listing.toggle('Online').click();
     await expect(listing.toggle('Online'), 'the filter is on').toHaveAttribute('aria-pressed', 'true');
-    await listing.settle();
+    // The filter can reload the page, which interrupts the wait: then wait again.
+    await expect(() => listing.settle()).toPass({ timeout: 40_000 });
     const cards = await listing.readCards();
     expect(cards.length, 'doctors are listed').toBeGreaterThan(0);
     const video = (c) => c.book.find((b) => /video/i.test(b.text));

@@ -183,7 +183,7 @@ The same is true for the three files below.
 |---|---|---|
 | /diseases (80) and /diseases/all (485): the count matches the list, a category shows only its own, search, no match | ✅ | |
 | /all-services (992): search shows only matches and opens the doctors; no match | ✅ | |
-| /diseases/vertigo and /all-services/braces: doctors have a way to book; Load More adds others, none twice | ✅ (fails today on braces) | **Bug:** braces Load More shows Dr. Umair Altaf (Khanewal) a second time. On vertigo the background request answers 404, then the next page opens and works (recorded) |
+| /diseases/vertigo and /all-services/braces: doctors have a way to book; Load More adds others, none twice | ✅ (fails on some runs on braces) | **Bug, comes and goes:** braces Load More showed Dr. Umair Altaf (Khanewal) a second time in two runs on 28 Dec, and not in the last one. On vertigo the background request answers 404, then the next page opens and works (recorded) |
 | Same two pages: every Book button leads to a booking form | ✅ (fails today on braces) | **Bug:** both Book buttons of Dr. Mishal Farrukh, the first doctor for braces, open the profile, which offers only a call |
 | Same two pages: "Online" shows only video doctors; Book Video Call opens the form on video | ✅ | |
 | /symptoms: common symptom, category, search, no match | ✅ | The site saves each search, so the tests answer that request themselves. The server's choice of specialty for a searched symptom is **not** tested |
