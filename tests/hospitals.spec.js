@@ -70,7 +70,7 @@ async function openHospital(page, { path, version }, info) {
 
 for (const target of TARGETS) {
   test.describe(`hospital page: ${target.label}`, () => {
-    test('each doctor is listed once, at this hospital, with a fee', async ({ page }, info) => {
+    test('each doctor is listed once, at this hospital, with a fee, and Book opens this hospital', async ({ page }, info) => {
       const hospital = await openHospital(page, target, info);
       const name = await hospital.name();
       const cards = await hospital.readCards();
@@ -85,11 +85,15 @@ for (const target of TARGETS) {
       const noFee = bookable.filter((c) => c.locations.some((l) => !l.fees.length)).map((c) => c.name);
       expect.soft(noFee, 'every location shows a fee').toEqual([]);
 
-      // Recorded, not judged (waiting for the owner's rule): on the new site the Book button can open
-      // the doctor's other clinic. The old site's links do not name a clinic.
+      // Owner's rule (28 Dec 2026): Book on a hospital page always opens that hospital. New-site links name
+      // the hospital they open; old-site links name none, so the Book test below checks the form instead.
       const elsewhere = bookable.filter((c) => /#hospital-/.test(c.book)
         && !c.locations.some((l) => has(l.hospital, name) && c.book.endsWith(`#hospital-${l.id}`)));
-      info.annotations.push({ type: 'book_opens_other_clinic', description: elsewhere.map((c) => c.name).join(', ') || 'none' });
+      const opens = (c) => (c.locations.find((l) => c.book.endsWith(`#hospital-${l.id}`)) || { hospital: 'another place' }).hospital;
+      const other = elsewhere.map((c) => `${c.name}: ${opens(c)}`);
+      info.annotations.push({ type: 'book_opens_other_clinic', description: other.join('; ') || 'none' });
+      if (other.length) await markBug(page, info, hospital.card(elsewhere[0].name), `Book Appointment opens ${opens(elsewhere[0])}, not ${name}`);
+      expect.soft(other, `every Book Appointment opens ${name}`).toEqual([]);
     });
 
     test('a specialty link shows only that hospital’s doctors of that specialty', async ({ page }, info) => {
@@ -121,11 +125,11 @@ for (const target of TARGETS) {
       else expect.soft(total, 'the number in the heading matches the doctors shown').toBe(cards.length);
     });
 
-    test('Book Appointment opens the doctor’s booking form on a clinic, with the same fee (not sent)', async ({ page }, info) => {
+    test('Book Appointment opens the doctor’s booking form on this hospital, with the same fee (not sent)', async ({ page }, info) => {
       const hospital = await openHospital(page, target, info);
       const name = await hospital.name();
       const here = (c) => c.locations.find((l) => has(l.hospital, name));
-      // New site: a doctor whose Book link names this hospital (the others are recorded in the first test).
+      // New site: a doctor whose Book link names this hospital (the others fail the first test).
       const card = (await hospital.readCards()).find((c) => c.book && here(c)
         && (!/#hospital-/.test(c.book) || c.book.endsWith(`#hospital-${here(c).id}`)));
       expect(card, 'a doctor who can be booked at this hospital').toBeTruthy();
@@ -143,8 +147,7 @@ for (const target of TARGETS) {
       if (/video consultation/i.test(start.place)) {
         await markBug(page, info, form.option('Video Consultation', '2217'), `"Book Appointment" at ${name} opens on Video Consultation (Rs ${start.fee})`);
       }
-      expect.soft(start.place, 'Book Appointment opens on a clinic, not on video').not.toMatch(/video consultation/i);
-      if (/#hospital-/.test(card.book)) expect.soft(start.place, 'the hospital named in the link is selected').toContain(name);
+      expect.soft(start.place, `Book Appointment opens on ${name}`).toContain(name);
 
       // The patient’s next step: this hospital, its fee, its times. Then stop.
       if (!has(start.place, name)) await form.option(name, id).click();

@@ -114,8 +114,8 @@ only filter on a hospital page: there is no fee, gender or day filter.
 | Tapping a specialty shows only that specialty's doctors; the number in the heading matches | ✅ | Doctors are listed under their main specialty only |
 | Load More adds doctors, none twice (Taj, both versions) | ✅ | New 12 → 24, old 10 → 20 |
 | Load More on /hospitals/lahore adds hospitals, none twice | ✅ | 10 → 20 |
-| Book Appointment → the doctor's booking form, on a clinic, same fee, times offered | ✅ (fails today on the old site) | **Bug:** on old-site hospital pages the form opens on Video Consultation (Taj: Rs 500 instead of the clinic's Rs 1,000). New site: opens on the hospital |
-| New site: doctors whose Book button opens another clinic | 🟡 recorded | 5 of 12 at Taj, e.g. Dr. Daulat Pinjani → Yousuf Grand Square. `book_opens_other_clinic`; needs the owner's rule |
+| Book Appointment → the doctor's booking form, on this hospital, same fee, times offered | ✅ (fails today on the old site) | **Bug:** on old-site hospital pages the form opens on Video Consultation (Taj: Rs 500 instead of the clinic's Rs 1,000). New site: opens on the hospital |
+| New site: every Book button opens the hospital being viewed (owner's rule, 28 Dec) | ✅ (fails today) | **Bug:** 5 of the first 12 doctors at Taj open another clinic, e.g. Dr. Daulat Pinjani → Yousuf Grand Square. Names in `book_opens_other_clinic` |
 | Old site: tapping a doctor's location opens the booking window for this hospital, with a time | ✅ | |
 | Sending the booking | ❌ | Real doctors: never |
 
