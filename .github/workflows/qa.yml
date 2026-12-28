@@ -24,6 +24,10 @@ on:
           - old-listing       # old-site listings (Gyne, Derm): cards, filters, Load More, Book (read-only)
           - badges            # "Instant booking" / "confirms in 0-60 min" badges on new-site listing cards
           - surgeries         # /surgeries and one surgery page: H1, sideways scroll on phone, ask/book form (never sent)
+          - consultation      # online consultation: specialty search, A-Z list, video booking form of a test profile (never sent)
+          - directories       # diseases, symptoms and services: search, categories, doctors, Load More (read-only)
+          - near-me           # "Doctors Near Me" on a new-site and an old-site listing, with and without location
+          - join-doctor       # doctor sign-up form: required fields, wrong values, documents (never sent)
           - a11y              # accessibility (axe-core, WCAG 2.2 AA) on 5 key pages
           - basics            # footer links, info and legal pages, 404 pages (HTTP)
           - profiles          # the 19 profiles in the 50/50 test, both versions (read-only)

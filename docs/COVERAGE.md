@@ -1,6 +1,6 @@
 # What is automated (coverage map)
 
-Updated 16 Dec 2026. ✅ automated daily · 🟡 partly or manual · ❌ not automated yet.
+Updated 28 Dec 2026. ✅ automated daily · 🟡 partly or manual · ❌ not automated yet.
 When you add or change a test, update this list so anyone can answer "is X covered?" in one look.
 
 ## By page: what runs on each one
@@ -14,6 +14,7 @@ When you add or change a test, update this list so anyone can answer "is X cover
 | 4-specialty 50/50 listing split (pulmo, neuro physician, ENT, neurosurgeon × LHR, KHI, ISB, RWP) | ✅ split.spec.js | ❌ | ❌ | ❌ | ✅ each group gets its own site, Googlebot version | ❌ |
 | Hospitals (city + a hospital), Health Hub (home + a post), Forum (home + threads), a lab, a medicine | ✅ sections.spec.js | ❌ | ❌ | ❌ | ✅ section rules (below) | ✅ a hospital (links.spec.js) |
 | Footer, info and legal pages (/termsofuse-privacy, /about, /contact, /doctors, /doctors/cities, /doctors/all), 404 pages | ✅ basics.spec.js | ❌ | ❌ | ❌ | ✅ (below) | ✅ footer |
+| /online-consultation, /diseases, /symptoms, /all-services, /register/doctor | ✅ (title, H1, canonical) | ❌ | ❌ | ❌ | ✅ consultation.spec.js, directories.spec.js, join-doctor.spec.js (below) | ❌ |
 | Accessibility: home, Lahore Peds listing, a test profile, /labs, /medicines | | | | | ✅ a11y.spec.js (below) | |
 | Login | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 
@@ -68,7 +69,7 @@ Main page: /doctors/lahore/pediatrician. Read-only: never books.
 | Phone: first Book button on the first screen | 🟡 recorded | ~824 px on an 812 px screen (just below) |
 | Search box: a doctor's name (from page 3) is suggested and opens the profile | ✅ | Added 13 Dec. Common names list other specialties first; the test picks the right one. **Fails since 16 Dec (to confirm):** the suggestion opens the doctor's /online-consultation/… page, not the /doctors/… profile the card links to |
 | Search box: no match tells the patient | ✅ (fails today) | **Bug:** nonsense search shows nothing, no "no results" message (phone and desktop), same as the home page |
-| Doctors Near Me (needs location permission) | ❌ | |
+| Doctors Near Me (needs location permission) | ✅ | near-me.spec.js, below |
 
 ## The 19 profiles in the 50/50 test (profiles.spec.js, phone) — passed a real run on 4 Dec 2026
 Each profile is opened as **new** and as **legacy** (cookie `ab_<doctor>`). Read-only: taps Book, never types or submits.
@@ -165,6 +166,41 @@ attaches the full axe output.
 | /labs | ✅ | ✅ |
 | /medicines | ✅ | ✅ |
 
+## Online consultation (consultation.spec.js, phone and desktop) — added 28 Dec 2026, 8 tests
+Read-only: every request that could book or send something is stopped, and each test checks that nothing was sent.
+The same is true for the three files below.
+
+| What | Status | Notes (28 Dec) |
+|---|---|---|
+| Every top specialty shows how many doctors it has and links to a listing | ✅ | The page says 225 doctors for Dermatologist; the listing it opens is headed 1,367, because it is not limited to video doctors (recorded) |
+| Specialty search: a suggestion opens doctors with video calls; the Search button; no match | ✅ | |
+| A–Z list: a letter shows its specialties | ✅ | |
+| Two old addresses go to the doctor listing in one step | ✅ | |
+| Video booking form of the Ehsan test profile: fee, days and times, fields | ✅ | Filled in and sent only by booking-full.spec.js |
+
+## Diseases, symptoms and services (directories.spec.js, phone and desktop) — added 28 Dec 2026, 17 tests
+| What | Status | Notes (28 Dec) |
+|---|---|---|
+| /diseases (80) and /diseases/all (485): the count matches the list, a category shows only its own, search, no match | ✅ | |
+| /all-services (992): search shows only matches and opens the doctors; no match | ✅ | |
+| /diseases/vertigo and /all-services/braces: doctors have a way to book; Load More adds others, none twice | ✅ (fails on some runs on braces) | **Bug, comes and goes:** braces Load More showed Dr. Umair Altaf (Khanewal) a second time in two runs on 28 Dec, and not in the last one. On vertigo the background request answers 404, then the next page opens and works (recorded) |
+| Same two pages: every Book button leads to a booking form | ✅ (fails today on braces) | **Bug:** both Book buttons of Dr. Mishal Farrukh, the first doctor for braces, open the profile, which offers only a call |
+| Same two pages: "Online" shows only video doctors; Book Video Call opens the form on video | ✅ | |
+| /symptoms: common symptom, category, search, no match | ✅ | The site saves each search, so the tests answer that request themselves. The server's choice of specialty for a searched symptom is **not** tested |
+| /symptoms: a visible heading about symptoms, and a correct title | ✅ (fails today) | **Bug (F13):** the only H1 is "Recent Searches" and the title says "Symtoms" |
+
+## Doctors Near Me (near-me.spec.js, phone and desktop) — added 28 Dec 2026, 4 tests
+| What | Status | Notes (28 Dec) |
+|---|---|---|
+| Location allowed: nearby doctors, all with a clinic in Lahore (new site: Lahore Peds; old site: Lahore Derm) | ✅ | The browser is given a fixed point in Lahore. New site: turning it off brings the full list back |
+| No location permission: the page says what to do and keeps the list | ✅ | |
+
+## Doctor sign-up (join-doctor.spec.js, phone and desktop) — added 28 Dec 2026, 4 tests
+| What | Status | Notes (28 Dec) |
+|---|---|---|
+| Required fields, empty form, wrong phone, email and experience, documents | ✅ | The form is never sent |
+| A complete sign-up reaches Marham | ❌ | Would create a real application |
+
 ## Booking badges on listing cards (badges.spec.js, phone and desktop) — added 16 Dec 2026
 "Instant booking" (website code 9 Dec) and "Request · confirms in 0-60 min" (14 Dec). Read-only.
 Rule seen on 16 Dec: on Gastroenterology listings (Lahore, Karachi, nationwide) every location row
@@ -238,7 +274,8 @@ Read-only; the question form is checked, never filled in or sent.
 On the 12 Dec daily run, 32 checks were "not run" because Cloudflare showed its security page to GitHub's machine. Since 13 Dec a security page that appears mid-check is also reported as "not run", not as a bug. Fix (needs a developer): a Cloudflare rule that lets requests with the header `X-QA-Token: <secret>` through, and the same secret saved in GitHub as `QA_CF_TOKEN` (Settings → Secrets → Actions). The tests already send it when the secret exists.
 
 ## Not covered yet
-- Online consultation, diseases and services pages; hospital filters and booking from a hospital page.
+- Hospital filters and booking from a hospital page.
+- Other disease and service pages (only vertigo and braces are checked); sending the doctor sign-up form.
 - Badges on the booking page itself beyond the first badged doctor; what "Instant booking" means after booking (confirmation time).
 - Login; the last step of a lab or medicine order (would place a real order; the tests stop before it); hospital booking.
 - Patient and doctor apps (would need Appium or Maestro).

@@ -25,6 +25,10 @@ What's automated and what isn't: [docs/COVERAGE.md](docs/COVERAGE.md).
 | links | every marham.pk link works on home, a Peds listing, a 50/50 profile, /labs, /medicines, /surgeries and a hospital page |
 | badges | "Instant booking" and "Request · confirms in 0-60 min" badges on new-site listing cards (phone and desktop) |
 | surgeries | /surgeries and one surgery page: one H1, no sideways scroll on a phone, a visible way to book or ask (never sent) |
+| consultation | online consultation: specialty search, A–Z list, old addresses, and the video booking form of a test profile (never sent) |
+| directories | diseases, symptoms and services: search, categories, the doctors they open, Load More, every Book button (never sent) |
+| near-me | "Doctors Near Me" on a new-site and an old-site listing, with and without location permission |
+| join-doctor | doctor sign-up form: required fields, wrong values, documents (never sent) |
 | a11y | accessibility (axe-core) on home, a Peds listing, a test profile, /labs, /medicines: fails on serious or critical problems |
 | smoke, seo, onpage, speed, tracking, screens | one group |
 
