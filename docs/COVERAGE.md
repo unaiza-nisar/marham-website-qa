@@ -172,10 +172,10 @@ The same is true for the three files below.
 
 | What | Status | Notes (28 Dec) |
 |---|---|---|
-| A top specialty opens its doctors | ✅ | The page says 225 doctors for Dermatologist; the listing it opens is headed 1,367, because it is not limited to video doctors (recorded) |
-| Specialty search: a suggestion, the Search button, no match | ✅ | |
+| Every top specialty shows how many doctors it has and links to a listing | ✅ | The page says 225 doctors for Dermatologist; the listing it opens is headed 1,367, because it is not limited to video doctors (recorded) |
+| Specialty search: a suggestion opens doctors with video calls; the Search button; no match | ✅ | |
 | A–Z list: a letter shows its specialties | ✅ | |
-| Two old addresses redirect to the right page | ✅ | |
+| Two old addresses go to the doctor listing in one step | ✅ | |
 | Video booking form of the Ehsan test profile: fee, days and times, fields | ✅ | Filled in and sent only by booking-full.spec.js |
 
 ## Diseases, symptoms and services (directories.spec.js, phone and desktop) — added 28 Dec 2026, 17 tests
@@ -192,8 +192,8 @@ The same is true for the three files below.
 ## Doctors Near Me (near-me.spec.js, phone and desktop) — added 28 Dec 2026, 4 tests
 | What | Status | Notes (28 Dec) |
 |---|---|---|
-| Location allowed: doctors are shown (new site: Lahore Peds; old site: Lahore Derm) | ✅ | The browser is given a fixed point in Lahore |
-| Location refused: the page still works | ✅ | |
+| Location allowed: nearby doctors, all with a clinic in Lahore (new site: Lahore Peds; old site: Lahore Derm) | ✅ | The browser is given a fixed point in Lahore. New site: turning it off brings the full list back |
+| No location permission: the page says what to do and keeps the list | ✅ | |
 
 ## Doctor sign-up (join-doctor.spec.js, phone and desktop) — added 28 Dec 2026, 4 tests
 | What | Status | Notes (28 Dec) |
