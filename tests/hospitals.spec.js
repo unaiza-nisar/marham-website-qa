@@ -89,7 +89,7 @@ for (const target of TARGETS) {
       // the hospital they open; old-site links name none, so the Book test below checks the form instead.
       const elsewhere = bookable.filter((c) => /#hospital-/.test(c.book)
         && !c.locations.some((l) => has(l.hospital, name) && c.book.endsWith(`#hospital-${l.id}`)));
-      const opens = (c) => (c.locations.find((l) => c.book.endsWith(`#hospital-${l.id}`)) || { hospital: 'another place' }).hospital;
+      const opens = (c) => (c.locations.find((l) => c.book.endsWith(`#hospital-${l.id}`)) || { hospital: 'another place' }).hospital.split(',')[0]; // name only: the rest changes daily
       const other = elsewhere.map((c) => `${c.name}: ${opens(c)}`);
       info.annotations.push({ type: 'book_opens_other_clinic', description: other.join('; ') || 'none' });
       if (other.length) await markBug(page, info, hospital.card(elsewhere[0].name), `Book Appointment opens ${opens(elsewhere[0])}, not ${name}`);
