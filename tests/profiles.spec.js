@@ -11,7 +11,7 @@
 // page, so it is skipped with a note.
 const { test, expect } = require('./fixtures');
 const { captureAndSilenceBeacons } = require('./ga4');
-const { skipIfBlocked, topVisible } = require('./guard');
+const { skipIfBlocked, topVisible, sleep } = require('./guard');
 const { markBug } = require('./mark');
 const { AB_PROFILES, siteOf } = require('./urls');
 const { isNewStack } = require('./html');
@@ -28,6 +28,7 @@ const bookButton = (page, name) => page.getByRole('link', { name }).or(page.getB
 for (const path of AB_PROFILES) {
   for (const version of [siteOf(path)]) {
     test(`profile ${slug(path)} (${version}): Book on the first screen, booking step works`, async ({ page }, info) => {
+      await sleep(8000); // without a pause Cloudflare blocked 18 of the 19 (28 Dec 2026)
       await captureAndSilenceBeacons(page);
       const res = await page.goto(path, { waitUntil: 'domcontentloaded' });
       await skipIfBlocked(page, res);
