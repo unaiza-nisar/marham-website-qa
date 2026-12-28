@@ -60,7 +60,8 @@ class BookingForm {
       await expect.poll(() => filled('#time_slots'), { message: 'the booking form lists times' }).toBeGreaterThan(0);
       return;
     }
-    await expect(this.new.dayButtons.filter({ hasText: /\b[1-9]\d*\s+slots?\b/i }).first(), 'a day with free slots is offered').toBeVisible();
+    // The day and the number can be written without a space ("Tomorrow12 slots", since 28 Dec 2026).
+    await expect(this.new.dayButtons.filter({ hasText: /(^|\D)[1-9]\d*\s+slots?\b/i }).first(), 'a day with free slots is offered').toBeVisible();
   }
 
   get phone() { return this.site === 'old' ? this.page.locator('#patient_phone') : this.page.locator('input[type=tel]').first(); }
