@@ -18,12 +18,11 @@ class NewBookingPage {
 
   // First in-clinic location (not the video card). Returns its text and fee.
   async chooseFirstClinic() {
-    // Since early Dec 2026 the locations are a radio group ("Select hospital or clinic"); before
-    // that they were buttons. Accept either, and never the video card.
-    const byRole = (role) => this.page.getByRole(role, { name: /Rs\.?\s?[\d,]+/ }).filter({ hasNotText: /video consultation/i });
-    const clinic = byRole('radio').or(byRole('button')).first();
+    // The locations are a radio group. Never the video card.
+    const clinic = this.page.getByRole('radio', { name: /Rs\.?\s?[\d,]+/ }).filter({ hasNotText: /video consultation/i }).first();
     await clinic.click();
-    await expect(this.submit, 'the booking button switches to "Book Appointment" for a clinic').toBeVisible();
+    // The Book button can appear only once a time is chosen (test profile, 28 Dec 2026): fillDetails() checks it.
+    await expect(clinic, 'the clinic is selected').toHaveAttribute('aria-checked', 'true');
     const text = (await clinic.innerText()).replace(/\s+/g, ' ');
     const fee = Number(((text.match(/Rs\.?\s?([\d,]+)/) || [])[1] || '').replace(/,/g, '')) || null;
     return { text, fee };
@@ -34,7 +33,6 @@ class NewBookingPage {
     const video = this.page.getByRole('radio', { name: /video consultation/i });
     await video.click();
     await expect(video, 'video consultation is selected').toHaveAttribute('aria-checked', 'true');
-    await expect(this.submitVideo, 'the button switches to "Book Video Consultation"').toBeVisible();
     const fee = Number((((await video.innerText()).match(/Rs\.?\s?([\d,]+)/) || [])[1] || '').replace(/,/g, '')) || null;
     return { fee };
   }

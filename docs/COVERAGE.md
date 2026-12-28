@@ -8,16 +8,16 @@ When you add or change a test, update this list so anyone can answer "is X cover
 |---|---|---|---|---|---|---|
 | Home `/` | ✅ smoke, onpage | ✅ | ✅ | ✅ page_view | ✅ home.spec.js (below) | ✅ links.spec.js |
 | Specialty listings (Peds, Gastro, Uro, Derm, Gyne; city + nationwide) | ✅ | ✅ | ✅ (5) | ✅ (Peds) | ✅ listing.spec.js (new site), old-listing.spec.js (Gyne, Derm), badges.spec.js (booking badges) | ✅ Lahore Peds (links.spec.js), footer (basics.spec.js) |
-| 19 doctor profiles under 50/50 | ✅ smoke | ❌ | ❌ | ✅ (1 profile) | ✅ profiles.spec.js, both versions (below) | ✅ 1 profile (links.spec.js) |
+| 19 busy doctor profiles | ✅ smoke | ❌ | ❌ | ✅ (1 profile) | ✅ profiles.spec.js (below) | ✅ 1 profile (links.spec.js) |
 | 3 test profiles | ✅ | ✅ (1) | ❌ | ✅ OTP events (booking-full) | ✅ booking, booking-full | ❌ |
 | /labs, /medicines, /surgeries | ✅ | ✅ | ✅ (/medicines) | ✅ (/labs) | ✅ labs.spec.js, medicines.spec.js, surgeries.spec.js (below) | ✅ links.spec.js |
-| 4-specialty 50/50 listing split (pulmo, neuro physician, ENT, neurosurgeon × LHR, KHI, ISB, RWP) | ✅ split.spec.js | ❌ | ❌ | ❌ | ✅ each group gets its own site, Googlebot version | ❌ |
+| 16 listings that were in the 50/50 split (pulmo, neuro physician, ENT, neurosurgeon × LHR, KHI, ISB, RWP) | ✅ split.spec.js | ❌ | ❌ | ❌ | ✅ everyone gets the new site, Googlebot too | ❌ |
 | Hospitals (city + a hospital), Health Hub (home + a post), Forum (home + threads), a lab, a medicine | ✅ sections.spec.js | ❌ | ❌ | ❌ | ✅ section rules (below) | ✅ a hospital (links.spec.js) |
 | Footer, info and legal pages (/termsofuse-privacy, /about, /contact, /doctors, /doctors/cities, /doctors/all), 404 pages | ✅ basics.spec.js | ❌ | ❌ | ❌ | ✅ (below) | ✅ footer |
 | Accessibility: home, Lahore Peds listing, a test profile, /labs, /medicines | | | | | ✅ a11y.spec.js (below) | |
 | Login | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 
-Broken links (links.spec.js, HTTP) run on: home, /doctors/lahore/pediatrician, the first 50/50 profile in
+Broken links (links.spec.js, HTTP) run on: home, /doctors/lahore/pediatrician, the first profile in
 `AB_PROFILES`, /labs, /medicines, /surgeries and the first hospital linked from /hospitals/lahore. A link
 seen on an earlier page (header, footer) is checked once and reused. Up to 150 links on home, 100 elsewhere.
 On 16 Dec (two runs, same result): /labs, /medicines, /surgeries clean. **Broken:** "Read Answer by Dr. Umer
@@ -70,25 +70,23 @@ Main page: /doctors/lahore/pediatrician. Read-only: never books.
 | Search box: no match tells the patient | ✅ (fails today) | **Bug:** nonsense search shows nothing, no "no results" message (phone and desktop), same as the home page |
 | Doctors Near Me (needs location permission) | ❌ | |
 
-## The 19 profiles in the 50/50 test (profiles.spec.js, phone) — passed a real run on 4 Dec 2026
-Each profile is opened as **new** and as **legacy** (cookie `ab_<doctor>`). Read-only: taps Book, never types or submits.
-| What | Status | Notes (4 Dec 2026) |
+## 19 busy profiles (profiles.spec.js, phone) — changed 28 Dec 2026
+They were in the 50/50 test until 28 Dec, when it was stopped for listings and profiles. Each profile is now opened once, on
+the site it should be on (`siteOf()` in tests/urls.js). Read-only: taps Book, never types or submits.
+| What | Status | Notes (28 Dec 2026) |
 |---|---|---|
-| The version asked for is served (x-ab-variant) | ✅ | All 18 profiles that load |
-| Book button on the first screen | ✅ | Both versions: ~780–830 px of 839 (sticky bar) |
-| Booking step: days and times offered, phone and name fields there | ✅ | **Bug:** Dr. Kanwal Zehra Zaidi (new): Atia General Hospital says "Available Today 07:00–09:00 PM" but the time box says "No open times… in the next few weeks"; Book stays disabled. Legacy offers slots |
+| The profile is on the right site | ✅ | Dermatology, Gynecology and Psychiatry are on the old site, the rest on the new one. Dr. Aisha Ahmad (Dermatology) is already on the new site |
+| Book button on the first screen | ✅ | |
+| Booking step: days and times offered, phone and name fields there | ✅ | |
 | Booking fee is one of the profile's fees | ✅ | |
-| Which clinic "Book Appointment" picks | 🟡 recorded | New and legacy often pick a different clinic and fee (e.g. Dr. Aisha Ahmad: new Rs 3,000, legacy Rs 2,000) |
-| Assoc. Prof. Dr. Mohammad Atiq ur Rehman | ⏭ skipped | Redirects to an old /online-consultation/ page in both versions, so it is not really in the 50/50 test |
+| Assoc. Prof. Dr. Mohammad Atiq ur Rehman | ⏭ skipped | Redirects to an /online-consultation/ page |
 
-## 50/50 listing split (split.spec.js, HTTP) — added 13 Dec 2026 (T1)
-16 pages. Each is fetched as the legacy group and as the new group (cookie `ab_list-<city>-<specialty>`), 6 times as a fresh visitor, and as Googlebot. Change a page's mode in the file from `split` to `new` when it goes 100% new.
-| What | Status | Notes (13 Dec 2026) |
+## Listings that were in the 50/50 split (split.spec.js, HTTP) — changed 28 Dec 2026 (T1)
+16 pages (pulmonologist, neuro physician, ENT, neurosurgeon × 4 cities), all 100% new since 28 Dec. If a split starts again, set the page's mode in the file back to `split`.
+| What | Status | Notes (28 Dec 2026) |
 |---|---|---|
-| Legacy group gets the old (PHP) page, new group gets the new site | ✅ (fails today on 3) | **Bug:** Islamabad pulmonologist, neuro physician and neurosurgeon serve a new-site page to the legacy group too |
-| Fresh visitors still get both versions | ✅ | Becomes "only new" once a page is set to `new` |
-| Which version Googlebot gets | ✅ recorded | Always new today (the T1 issue while the split runs) |
-| A doctor profile under the listing keeps the visitor's group | ✅ | |
+| Every visitor gets the new site, also with an old "legacy" cookie | ✅ | |
+| Googlebot gets the new site | ✅ | |
 
 ## Other sections (sections.spec.js, HTTP) — added 13 Dec 2026
 Each test starts from the section's main page and follows a real link on it. Every page: 200, one H1, self canonical, indexable, a title.
@@ -197,7 +195,7 @@ Read-only; the question form is checked, never filled in or sent.
 | Old site: full booking to thank-you page | ✅ | booking-full.spec.js | Real booking on the Momina test profile since 16 Dec (Unaiza Nisar's moved to Pediatrics, new site only, on 15 Dec). The test now fails clearly if the profile is no longer on the old site |
 | Old site: "Book Appointment" opens on a clinic option | ✅ | booking-full.spec.js | Opened on video on 30 Nov |
 | Old site: OTP asked | ✅ (recorded) | booking-full.spec.js | Not asked today (code skips it) |
-| New site: clinic → day → time → details → OTP screen | ✅ | booking-full.spec.js | Ehsan Bhatti test profile, new version forced by cookie. Clinics are a radio list since Dec; the new site also starts on video |
+| New site: clinic → day → time → details → OTP screen | ✅ | booking-full.spec.js | Unaiza Nisar test profile since 28 Dec (Ehsan Bhatti's is on the old site now). Clinics are a radio list since Dec; the new site also starts on video |
 | New site: OTP verify → booked | 🟡 manual | booking-full.spec.js with MANUAL_OTP=1 | Passed 4 Dec. Needs a person; automatic once developers give a test OTP on staging |
 | 2-open-appointments rule | ✅ (skips) | booking-full.spec.js | QA TEST can't have more than 2 "In Process" appointments with one doctor: the test is skipped with a `booking_limit` note; change the old ones' status in the admin panel. Not yet seen in a run |
 | Wrong OTP shows an error | ❌ | | Needs a test OTP |
@@ -212,12 +210,12 @@ Read-only; the question form is checked, never filled in or sent.
 | Amount and doctor on the payment pages | ✅ | booking-full.spec.js | |
 | Card page: XPay form loads | ✅ | booking-full.spec.js | Never typed in |
 | Paying (card, wallet, bank) | ❌ | | Needs XPay / wallet sandbox on a test environment |
-| New-site video booking | ✅ (daily: up to the Book button) · 🟡 manual (after the OTP) | booking-full.spec.js | Ehsan Bhatti test profile, new version forced by cookie |
+| New-site video booking | ✅ (daily: up to the Book button) · 🟡 manual (after the OTP) | booking-full.spec.js | Unaiza Nisar test profile since 28 Dec |
 
 ## Pages, SEO and speed
 | What | Status | Where |
 |---|---|---|
-| Key pages and 50/50 profiles load, indexable, canonical | ✅ | smoke.spec.js |
+| Key pages and the 19 profiles load, indexable, canonical | ✅ | smoke.spec.js |
 | robots.txt, sitemaps, redirects, upper-case URLs | ✅ | seo.spec.js |
 | Titles, descriptions, H1, structured data, HTML size | ✅ | onpage.spec.js |
 | Phone speed (lab LCP, CLS), no sideways scroll | ✅ | speed.spec.js |
