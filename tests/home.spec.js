@@ -70,6 +70,7 @@ test('home: search suggests a specialty and opens its listing', async ({ page },
   const path = /^pakistan$/i.test(place) ? '/doctors/dermatologist' : `/doctors/${place.toLowerCase().replace(/\s+/g, '-')}/dermatologist`;
   await specialty.click();
   await page.waitForURL((url) => url.pathname.replace(/\/$/, '') === path, { timeout: 30_000 });
+  await skipIfBlocked(page);
   await expect(page.getByRole('heading', { name: new RegExp(`dermatologists?\\b.*\\b${place}`, 'i') }).filter({ visible: true }).first(), `the listing heading names the specialty and "${place}"`).toBeVisible();
 });
 
