@@ -33,7 +33,7 @@ To add a page to the basic checks, add its path to `KEY_PAGES` in `tests/urls.js
 |---|---|---|
 | Heading and service tiles shown (Video, In-clinic, Labs, Medicines, Hospitals, Health Hub) | ✅ | |
 | Cookie banner shown to a first visit, closes, choice remembered | ✅ | Phone: banner covers the bottom bar until accepted (flagged) |
-| Search: "dermatologist" → suggestion → Dermatologist listing | ✅ | Phone: the site moves the cursor to the city box, then the window, in the first ~0.7 s; letters typed then are lost (test waits; minor) |
+| Search: "dermatologist" → suggestion → Dermatologist listing | ✅ | The listing must match the place in the suggestion: "in Pakistan" when no city is chosen (since 28 Dec), else the city. Phone: the site moves the cursor to the city box, then the window, in the first ~0.7 s; letters typed then are lost (test waits; minor) |
 | Search with no match tells the patient | ✅ | Nothing shown today (flagged) |
 | In-clinic Visit → specialty → city listing | ✅ | A first visit is asked for a city first (test picks Lahore). List and listing show different doctor counts (recorded) |
 | Video Consultation → specialty → listing | ✅ | Lands on /doctors/pediatrician, not a video-only list (recorded) |

@@ -63,9 +63,15 @@ test('home: search suggests a specialty and opens its listing', async ({ page },
   const specialty = home.suggestions.filter({ hasText: /^\s*dermatologist\s*-\s*in\b/i }).first();
   await expect(specialty, 'a "Dermatologist - in <city>" suggestion appears').toBeVisible({ timeout: 15_000 });
   info.annotations.push({ type: 'suggestions', description: String(await home.suggestions.count()) });
+  // The suggestion names the place it opens: "in Pakistan" when no city is chosen (since 28 Dec 2026),
+  // otherwise "in <city>". The listing must be the one for that place.
+  const place = (await specialty.innerText()).replace(/\s+/g, ' ').trim().replace(/^.*\bin\s+/i, '');
+  info.annotations.push({ type: 'suggested_place', description: place });
+  const path = /^pakistan$/i.test(place) ? '/doctors/dermatologist' : `/doctors/${place.toLowerCase().replace(/\s+/g, '-')}/dermatologist`;
   await specialty.click();
-  await page.waitForURL(/\/doctors\/[a-z-]+\/dermatologist\/?(\?|$)/, { timeout: 30_000 });
-  await expect(page.getByRole('heading', { name: /dermatologist/i }).filter({ visible: true }).first(), 'the listing heading names the specialty').toBeVisible();
+  await page.waitForURL((url) => url.pathname.replace(/\/$/, '') === path, { timeout: 30_000 });
+  await skipIfBlocked(page);
+  await expect(page.getByRole('heading', { name: new RegExp(`dermatologists?\\b.*\\b${place}`, 'i') }).filter({ visible: true }).first(), `the listing heading names the specialty and "${place}"`).toBeVisible();
 });
 
 test('home: a search with no match tells the patient', async ({ page }, info) => {
