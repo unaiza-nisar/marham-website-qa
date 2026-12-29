@@ -22,6 +22,7 @@ test('robots.txt names the AI assistants (soft check)', async ({ request }) => {
 });
 
 test('sitemap index and every child sitemap load as XML', async ({ request }, info) => {
+  test.setTimeout(240_000); // 24 files on 29 Dec 2026, read one by one with a pause: more than the usual 60 s
   const robots = await (await politeGet(request, '/robots.txt')).text();
   const listed = [...robots.matchAll(/^sitemap:\s*(\S+)/gim)].map(m => m[1]);
   const index = listed[0] || 'https://www.marham.pk/sitemap.xml';
@@ -34,13 +35,19 @@ test('sitemap index and every child sitemap load as XML', async ({ request }, in
   if (!isIndex) return;
   const broken = [];
   const lastmods = new Set();
+  const times = [];
   for (const child of children) {
+    const start = Date.now();
     const r = await politeGet(request, child);
     const body = await r.text();
+    times.push([Date.now() - start, `${new URL(child).pathname} ${((Date.now() - start) / 1000).toFixed(1)} s, ${Math.round(body.length / 1024)} KB`]);
     const ok = r.status() === 200 && /<urlset|<sitemapindex/i.test(body);
     if (!ok) broken.push(`${child} → ${r.status()}`);
     for (const m of body.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)) lastmods.add(m[1].slice(0, 10));
   }
+  const slowest = times.sort((a, b) => b[0] - a[0]).slice(0, 5).map((t) => t[1]).join(' | '); // includes the pause between requests
+  info.annotations.push({ type: 'slowest_sitemaps', description: slowest });
+  console.log(`sitemaps: ${children.length} files, slowest: ${slowest}`);
   info.annotations.push({ type: 'broken_sitemaps', description: broken.join(' | ') || 'none' });
   info.annotations.push({ type: 'distinct_lastmod_days', description: String(lastmods.size) });
   expect(broken, 'child sitemaps that fail').toEqual([]);
